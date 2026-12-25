@@ -40,6 +40,23 @@ Giữ cửa sổ dòng lệnh mở trong lúc dùng. Đóng cửa sổ là bot d
 
 Mặc định, trong nhóm bot chỉ trả lời khi được tag hoặc khi có người trả lời vào tin của nó. Nhắn riêng thì bot trả lời mọi tin. Khi bạn tự nhắn vào một cuộc, bot nghỉ 30 phút ở cuộc đó.
 
+## Nối kho Obsidian
+
+Vào trang **Kiến thức & trí nhớ**. Bot tự tìm các kho Obsidian đã mở trên máy, bạn bấm vào tên kho là xong. Không thấy thì dán đường dẫn thư mục kho.
+
+- Tick thư mục nào thì bot chỉ đọc thư mục đó.
+- Sửa ghi chú trong Obsidian là bot dùng nội dung mới ngay, không phải nạp lại.
+- Dùng ô **Thử tìm** để xem một câu hỏi sẽ ra ghi chú nào.
+- Hội thoại Zalo được ghi ngược vào kho, trong thư mục `Hoi thoai Zalo`.
+
+## Đặt tính cách và cách nói chuyện
+
+Vào trang **Bot**, viết như đang dặn một nhân viên mới, rồi bấm Lưu. Ví dụ:
+
+> Em tên Mây, trẻ trung, hài nhẹ. Xưng "Mây", gọi người nhắn là "sếp". Trả lời tối đa ba câu, luôn kết bằng một câu hỏi. Không hứa giảm giá.
+
+Ô **Điều bot luôn phải nhớ** dành cho việc quan trọng, ngắn hạn, như lịch nghỉ lễ. Đổi xong thì qua trang **Chat thử** nói vài câu, ưng rồi mới bật công tắc.
+
 ## Lưu ý trước khi dùng
 
 - **Zalo có thể khóa tài khoản.** Bot nối qua [zca-js](https://github.com/RFS-ADRENO/zca-js), một thư viện không phải của Zalo. Hãy dùng số phụ, không nhắn hàng loạt, không kết bạn dồn dập.

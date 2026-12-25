@@ -161,6 +161,7 @@ dialog::backdrop { background: rgb(15 20 40 / .55); } dialog h2 { font-size: 18p
   #ben { position: fixed; z-index: 40; left: 0; transform: translateX(-100%); visibility: hidden; transition: transform .2s; } #ben.mo-ra { transform: none; visibility: visible; }
   #phu-ben { position: fixed; inset: 0; background: rgb(15 20 40 / .5); z-index: 30; }
   .nut.menu-nut { display: inline-flex; } #dau { padding: 10px 14px; } #dau .tim, .an-nho { display: none; } #trang { padding: 16px; }
+  .dong:has(> .cong) { flex-wrap: wrap; } .dong:has(> .cong) .giua { flex-basis: calc(100% - 50px); }
   .luoi > * { grid-column: 1 / -1; } .so { grid-template-columns: repeat(2, minmax(0, 1fr)); } .buoc, .ba, .hai { grid-template-columns: 1fr; }
   .thu { grid-template-columns: 1fr; } .thu .thu-chat { display: none; } .thu.dang-xem .thu-ds { display: none; } .thu.dang-xem .thu-chat { display: flex; }
 }

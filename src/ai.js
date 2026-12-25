@@ -117,11 +117,32 @@ let giaLap = null;
 /** Chỉ dùng cho bài kiểm tra tự động. */
 export const datAiGiaLap = (f) => { giaLap = f; };
 
-export async function hoiAI(loiNhac, { hetGio = 150000 } = {}) {
-  if (giaLap) return giaLap(loiNhac);
-  const goi = NGUON[cauHinh().ai.nguon];
-  if (!goi) throw new Error('Chưa chọn nguồn AI.');
-  return goi(loiNhac, hetGio);
+let dangChay = 0;
+const doiCho = [];
+/** Hỏi AI một lượt. Tối đa 2 lượt cùng lúc cho nhẹ máy. */
+export async function hoiAI(loiNhac, { hetGio = 180000 } = {}) {
+  if (dangChay >= 2) await new Promise((r) => doiCho.push(r));
+  else dangChay += 1;
+  try {
+    if (giaLap) return await giaLap(loiNhac);
+    const goi = NGUON[cauHinh().ai.nguon];
+    if (!goi) throw new Error('Chưa chọn nguồn AI.');
+    return await goi(loiNhac, hetGio);
+  } finally {
+    const ke = doiCho.shift();
+    if (ke) ke(); else dangChay -= 1;
+  }
+}
+
+/** Lấy đối tượng JSON trong câu trả lời của AI. Không có thì trả về null. */
+export function docJson(chu) {
+  const a = chu.indexOf('{');
+  const b = chu.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  const s = chu.slice(a, b + 1);
+  try { return JSON.parse(s); } catch { /* thử lại bên dưới */ }
+  // AI hay xuống dòng thật bên trong chuỗi, JSON không cho phép.
+  try { return JSON.parse(s.replace(/"(?:[^"\\]|\\[\s\S])*"/g, (m) => m.replace(/\r?\n/g, '\\n').replace(/\t/g, ' '))); } catch { return null; }
 }
 
 export function tenAI() {

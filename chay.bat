@@ -19,7 +19,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist "node_modules\zca-js" (
+if not exist "node_modules\unpdf" (
   echo  Lan dau chay, dang tai thu vien. Cho khoang mot phut...
   call npm ci --no-fund --no-audit
   if errorlevel 1 (

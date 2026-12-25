@@ -25,8 +25,24 @@ CREATE TABLE IF NOT EXISTS luot (
 CREATE TABLE IF NOT EXISTS hen (
   so INTEGER PRIMARY KEY, cuoc TEXT NOT NULL, kieu TEXT NOT NULL, noiDung TEXT NOT NULL, gio TEXT NOT NULL,
   ngay TEXT NOT NULL DEFAULT 'moi-ngay', bat INTEGER DEFAULT 1, lanCuoi TEXT DEFAULT '', ketQua TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS hoSo (
+  cuoc TEXT PRIMARY KEY, duLieu TEXT NOT NULL DEFAULT '{}', chuDan TEXT DEFAULT '', ghiNho TEXT DEFAULT '[]',
+  denTin INTEGER DEFAULT 0, luc INTEGER DEFAULT 0, daHoiChu INTEGER DEFAULT 0, daDocCu INTEGER DEFAULT 0, loi TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS thanhVien (cuoc TEXT, id TEXT, ten TEXT, luc INTEGER, PRIMARY KEY(cuoc, id));
+CREATE TABLE IF NOT EXISTS taiLieu (
+  so INTEGER PRIMARY KEY, cuoc TEXT NOT NULL, maTin TEXT, ten TEXT NOT NULL, nguoi TEXT DEFAULT '', chu TEXT DEFAULT '',
+  trang TEXT NOT NULL DEFAULT 'dang-doc', loi TEXT DEFAULT '', luc INTEGER);
+CREATE UNIQUE INDEX IF NOT EXISTS taiLieu_ma ON taiLieu(cuoc, maTin);
+CREATE TABLE IF NOT EXISTS canHoi (
+  so INTEGER PRIMARY KEY, cuoc TEXT NOT NULL, nguoi TEXT DEFAULT '', tenNguoi TEXT DEFAULT '', hoi TEXT NOT NULL, luc INTEGER,
+  trang TEXT NOT NULL DEFAULT 'cho', traLoi TEXT DEFAULT '', lucTra INTEGER, maTinBao TEXT);
 CREATE TABLE IF NOT EXISTS suKien (so INTEGER PRIMARY KEY, luc INTEGER, muc TEXT, chu TEXT);
 `);
+
+// Sổ tạo từ bản cũ chưa có các cột này.
+for (const [cot, kieu] of [['tag', "TEXT DEFAULT '[]'"], ['nguoiTao', "TEXT DEFAULT ''"]]) {
+  if (!db.prepare('PRAGMA table_info(hen)').all().some((c) => c.name === cot)) db.exec(`ALTER TABLE hen ADD COLUMN ${cot} ${kieu}`);
+}
 
 const nho = new Map();
 const cau = (sql) => {
@@ -45,19 +61,20 @@ export function coCuoc({ id, loai, ten = '', anh = '' }) {
 }
 
 /** Ghi một tin. Trả về false nếu tin này đã có trong sổ (Zalo đôi khi gửi lặp). */
-export function ghiTin({ cuoc, maTin = null, nguoi, ten = '', vai, loai = 'chu', chu = '', duongDan = '', luc = Date.now() }) {
+export function ghiTin({ cuoc, maTin = null, nguoi, ten = '', vai, loai = 'chu', chu = '', duongDan = '', luc = Date.now(), cu = false }) {
   const kq = chay('INSERT OR IGNORE INTO tin(cuoc,maTin,nguoi,ten,vai,loai,chu,duongDan,luc) VALUES(?,?,?,?,?,?,?,?,?)',
     cuoc, maTin, nguoi, ten, vai, loai, chu, duongDan, luc);
   if (!kq.changes) return false;
-  chay('UPDATE cuoc SET tinCuoi=?, luc=MAX(luc,?), chuaDoc=chuaDoc+? WHERE id=?', chu.slice(0, 160), luc, vai === 'khach' ? 1 : 0, cuoc);
+  chay('UPDATE cuoc SET tinCuoi=CASE WHEN ?>=luc THEN ? ELSE tinCuoi END, luc=MAX(luc,?), chuaDoc=chuaDoc+? WHERE id=?',
+    luc, chu.slice(0, 160), luc, vai === 'khach' && !cu ? 1 : 0, cuoc);
   if (vai === 'khach' && cuoc !== 'web') {
     chay(`INSERT INTO lienHe(id,ten,soTin,dau,cuoi) VALUES(?,?,1,?,?) ON CONFLICT(id) DO UPDATE SET
-      ten=CASE WHEN excluded.ten<>'' THEN excluded.ten ELSE ten END, soTin=soTin+1, cuoi=MAX(cuoi,excluded.cuoi)`, nguoi, ten, luc, luc);
+      ten=CASE WHEN excluded.ten<>'' THEN excluded.ten ELSE ten END, soTin=soTin+1, dau=MIN(dau,excluded.dau), cuoi=MAX(cuoi,excluded.cuoi)`, nguoi, ten, luc, luc);
   }
   return Number(kq.lastInsertRowid);
 }
 
-export const tinGanNhat = (cuoc, n) => dsach('SELECT * FROM tin WHERE cuoc=? ORDER BY so DESC LIMIT ?', cuoc, n).reverse();
+export const tinGanNhat = (cuoc, n) => dsach('SELECT * FROM tin WHERE cuoc=? ORDER BY luc DESC, so DESC LIMIT ?', cuoc, n).reverse();
 
 let nghe = () => {};
 export const khiCoThayDoi = (f) => { nghe = f; };

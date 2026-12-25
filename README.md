@@ -1,15 +1,22 @@
 # Bot Zalo có bộ não Obsidian
 
-Con bot chạy ngay trên máy bạn, dùng một số Zalo phụ. Nó làm hai việc:
+**Bản số 2** (25/12/2026): thêm hiểu nhóm, đọc file, nhắc việc trong chat và hỏi lại chủ. Đang dùng bản số 1 thì xem mục [Nâng cấp từ bản cũ](#nâng-cấp-từ-bản-cũ).
+
+Con bot chạy ngay trên máy bạn, dùng một số Zalo phụ. Nó làm năm việc:
 
 1. **Trả lời từ bộ não số.** Có người hỏi, bot tra ghi chú trong kho Obsidian của bạn rồi soạn câu trả lời. Không có trong ghi chú thì bot nói chưa có thông tin.
 2. **Lưu mọi cuộc trò chuyện.** Tin trong nhóm và tin nhắn riêng đều được ghi lại, kể cả khi bot không trả lời. Mỗi nhóm một thư mục, mỗi ngày một file, mở được bằng Obsidian.
+3. **Hiểu nhóm.** Vừa được thêm vào nhóm, bot đọc các tin Zalo còn cho xem, tự lập hồ sơ: nhóm để làm gì, ai là ai, đang làm gì, cần hỗ trợ gì. Chỗ nào chưa rõ thì bot nhắn riêng hỏi bạn.
+4. **Đọc file thả vào nhóm.** Word, PDF, PowerPoint, Excel. Thả file hướng dẫn vào rồi tag bot nhờ chỉ từng bước, ai làm gì, nộp gì, lúc nào.
+5. **Nhắc việc và báo lại.** Nói "8 giờ sáng mai nhắc Lan nộp báo cáo", tới giờ bot tag đúng Lan. Câu nào chưa có thông tin thì bot chuyển cho bạn, bạn trả lời xong bot gửi lại đúng người hỏi.
 
 AI chạy bằng tài khoản ChatGPT hoặc Claude bạn đang có, không bắt buộc mua khóa API.
 
 ![Trang tổng quan](anh/tong-quan.jpg)
 
 ![Hộp thư](anh/hop-thu.jpg)
+
+![Hồ sơ bot tự lập cho một nhóm](anh/ho-so-nhom.jpg)
 
 ![Trang Bot: tên, nhiệm vụ, tính cách](anh/bot.jpg)
 
@@ -38,7 +45,8 @@ Giữ cửa sổ dòng lệnh mở trong lúc dùng. Đóng cửa sổ là bot d
 3. **Trang Bộ não Obsidian:** chọn kho Obsidian của bạn, rồi tick những thư mục bot được đọc.
 4. **Trang Bot:** đặt tên, nhiệm vụ, tính cách và việc không được làm.
 5. **Trang Kết nối Zalo:** bấm Lấy mã QR, dùng điện thoại có số phụ quét.
-6. Bật công tắc **Bot đang trả lời** ở góc trên bên phải. Khi tắt, bot vẫn nghe và ghi.
+6. **Chọn chủ bot:** dùng Zalo chính của bạn nhắn cho số bot một tin, rồi vào trang Bot, ô **Chủ bot**, chọn tên mình. Hai số nên kết bạn với nhau để bot nhắn riêng được.
+7. Bật công tắc **Bot đang trả lời** ở góc trên bên phải. Khi tắt, bot vẫn nghe và ghi.
 
 Mặc định, trong nhóm bot chỉ trả lời khi được tag hoặc khi có người trả lời vào tin của nó. Nhắn riêng thì bot trả lời mọi tin. Khi bạn tự nhắn vào một cuộc, bot nghỉ 30 phút ở cuộc đó.
 
@@ -64,6 +72,25 @@ Vào trang **Bot**, viết như đang dặn một nhân viên mới, rồi bấm
 
 Ô **Điều bot luôn phải nhớ** dành cho việc quan trọng, ngắn hạn, như lịch nghỉ lễ. Đổi xong thì qua trang **Chat thử** nói vài câu, ưng rồi mới bật công tắc.
 
+## Cho bot hiểu nhóm
+
+Thêm số bot vào nhóm là xong, không phải cấu hình gì thêm. Bot đọc nhóm, lập hồ sơ, rồi nhắn riêng cho chủ bot: em hiểu nhóm này như vậy đúng chưa, còn mấy điều chưa rõ. Bạn trả lời ngay trong Zalo, bot ghi vào hồ sơ.
+
+Vào trang **Nhóm Zalo**, bấm **Hồ sơ** để xem bot đang hiểu gì. Hiểu sai chỗ nào thì sửa ở ô **Bạn dặn bot về cuộc này**, bot tin phần đó nhất.
+
+| Muốn gì | Nói trong nhóm |
+|---|---|
+| Hướng dẫn từ file | Thả file vào, rồi "@Bot đọc file này, hướng dẫn từng bước cho từng người" |
+| Nhắc việc | "@Bot 16h30 các ngày làm việc nhắc Tú nạp file" |
+| Bỏ nhắc | "@Bot thôi không nhắc Tú nữa" |
+| Nhờ nhớ | "@Bot nhớ giúp: phiếu xuất phải có chữ ký tổ trưởng" |
+
+Người vừa được bot trả lời có thể hỏi tiếp trong 2 phút mà không cần tag lại.
+
+Chủ bot nhắn riêng thì hỏi được chuyện của mọi nhóm bot được trả lời, ví dụ "nhóm xưởng hôm nay có gì kẹt không?", và đặt nhắc hộ cho từng nhóm. Người khác chỉ hỏi được chuyện của đúng cuộc họ đang ở.
+
+**Những điều bot chưa làm được:** đọc chữ trong ảnh, nghe tin thoại, xem video. File PDF chụp ảnh cũng không đọc được. Máy tắt đúng lúc tới giờ nhắc thì bot báo cho chủ là đã lỡ, không gửi bù.
+
 ## Lưu ý trước khi dùng
 
 - **Zalo có thể khóa tài khoản.** Bot nối qua [zca-js](https://github.com/RFS-ADRENO/zca-js), một thư viện không phải của Zalo. Hãy dùng số phụ, không nhắn hàng loạt, không kết bạn dồn dập.
@@ -71,21 +98,28 @@ Vào trang **Bot**, viết như đang dặn một nhân viên mới, rồi bấm
 - **Tắt máy là bot nghỉ.** Tin đến lúc đó có thể không được ghi.
 - **Ai nhắn cho bot cũng có thể hỏi ra nội dung trong thư mục bạn đã tick.** Đừng tick thư mục có lương, mật khẩu, thông tin riêng của khách.
 - **Báo cho nhóm biết có bot ghi tin.**
-- Câu hỏi, các tin gần nhất và ghi chú liên quan được gửi tới nhà cung cấp AI bạn chọn để soạn câu trả lời.
+- Câu hỏi, các tin gần nhất, hồ sơ nhóm, file trong nhóm và ghi chú liên quan được gửi tới nhà cung cấp AI bạn chọn để soạn câu trả lời.
+- **Chọn đúng chủ bot.** Người này hỏi được chuyện của mọi nhóm.
+- Mỗi câu trả lời và mỗi lần cập nhật hồ sơ là một lượt AI. Muốn tiết kiệm thì vào trang Bot, tăng số tin mới giữa hai lần cập nhật, hoặc tắt lập hồ sơ.
 - Gói ChatGPT và Claude có hạn mức. Bot phục vụ khách thật cả ngày thì nên dùng khóa API và xem điều khoản của nhà cung cấp.
 
 ## Dữ liệu nằm ở đâu
 
 | Thứ | Chỗ lưu |
 |---|---|
-| Tin nhắn, liên hệ, lịch hẹn | `data/so-tin.db` |
+| Tin nhắn, liên hệ, hồ sơ, chữ trong file, lịch hẹn | `data/so-tin.db` |
 | Phiên đăng nhập Zalo | `data/zalo-phien.json` |
 | Cài đặt và khóa API | `data/cau-hinh.json` |
-| Nhật ký hội thoại để đọc | thư mục `Hoi thoai Zalo` trong kho Obsidian |
+| Nhật ký hội thoại, hồ sơ nhóm, chữ trong file | thư mục `Hoi thoai Zalo` trong kho Obsidian |
+| Câu bạn trả lời giúp và cho bot nhớ | ghi chú `Cau hoi da tra loi.md` trong thư mục bot được đọc |
 
 Thư mục `data` cho phép người khác vào Zalo của bạn, nên đừng gửi cho ai và đừng đẩy lên GitHub. File `.gitignore` đã chặn sẵn thư mục này. Trang quản trị chỉ mở được trên chính máy đang chạy bot.
 
 Bot không dùng nhật ký hội thoại để trả lời người khác, để chuyện của nhóm này không lọt sang nhóm kia.
+
+## Nâng cấp từ bản cũ
+
+Tắt bot, tải bản mới về giải nén sang thư mục khác, chép thư mục `data` của bản cũ vào đó rồi mở `chay.bat`. Tin nhắn, cài đặt và phiên Zalo giữ nguyên. Giữ thư mục cũ tới khi bản mới chạy ổn. Đừng mở hai bản cùng lúc.
 
 ## Tự phát triển tiếp
 
@@ -94,6 +128,7 @@ Mở thư mục này bằng Claude Code hoặc Codex rồi nói điều bạn mu
 - "Khi khách để lại số điện thoại thì ghi vào một file trong Obsidian và nhắn riêng cho tôi."
 - "Mỗi tối 9 giờ tóm tắt các nhóm trong ngày thành một ghi chú."
 - "Thêm trang báo cáo câu hỏi nào khách hỏi nhiều nhất."
+- "Cho bot đọc được chữ trong ảnh chụp."
 - "Cho bot chạy 24/7 trên máy chủ bằng Docker."
 
 | Lệnh | Việc |

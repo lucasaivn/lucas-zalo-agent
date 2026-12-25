@@ -7,7 +7,11 @@ import { duongGhiChu, khoTrenMay, napKho, tenAnToan, THU_MUC_CHAT, thuMucCap1, t
 import { cauHinh, DU_LIEU, GOC, luuCauHinh } from './cau-hinh.js';
 import { chayHen } from './hen-gio.js';
 import { chay, dsach, khiCoThayDoi, lay, phat, suKien } from './so-tin.js';
-import { chatThu, cheDoCua, guiVaGhi } from './tro-ly.js';
+import { guiVaGhi } from './gui.js';
+import { traLoiHo } from './hanh-dong.js';
+import { capNhatHoSo, danVeCuoc, layHoSo, nguoiTrong } from './ho-so.js';
+import { docLaiTep, docTaiLieu } from './tai-lieu.js';
+import { chatThu, cheDoCua, docLai } from './tro-ly.js';
 import { dangXuat, dongBoNhom, noiLai, quetQR, trangThaiZalo } from './zalo.js';
 
 const LOAI = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -27,6 +31,7 @@ const API = {
     return {
       zalo: trangThaiZalo(), ai: { ...(await trangThaiAI()), ten: tenAI() }, cauHinh: anKhoa(),
       kho: { soTep: kho.tep.length, soDoan: kho.doan.length, coThuMuc: Boolean(thuMucCap1()), laMau: cauHinh().boNao.duongDan === path.join(GOC, 'bo-nao-mau') },
+      canHoi: lay("SELECT COUNT(*) n FROM canHoi WHERE trang='cho'").n, chuTen: lay('SELECT ten FROM lienHe WHERE id=?', cauHinh().bot.chuId)?.ten || '',
       chuaDoc: lay("SELECT COALESCE(SUM(chuaDoc),0) n FROM cuoc WHERE id<>'web'").n, duLieu: DU_LIEU,
     };
   },
@@ -105,6 +110,11 @@ const API = {
     if ('cheDoRieng' in b) m.cheDoRieng = trongDs(b.cheDoRieng, ['nghe', 'luon']);
     if ('soTinNguCanh' in b) m.soTinNguCanh = soTrong(b.soTinNguCanh, 5, 100);
     if ('nghiKhiChuNhan' in b) m.nghiKhiChuNhan = soTrong(b.nghiKhiChuNhan, 0, 1440);
+    if ('chuId' in b) { m.chuId = chuoi(b.chuId, 60); if (m.chuId && !lay('SELECT 1 x FROM lienHe WHERE id=?', m.chuId)) throw loi400('Chưa thấy người này trong danh bạ. Nhờ họ nhắn cho số bot một tin trước.'); }
+    if ('hieuNhom' in b) m.hieuNhom = trongDs(b.hieuNhom, ['tat', 'tra-loi', 'tat-ca']);
+    if ('moiBaoNhieuTin' in b) m.moiBaoNhieuTin = soTrong(b.moiBaoNhieuTin, 10, 500);
+    if ('noiTiep' in b) m.noiTiep = soTrong(b.noiTiep, 0, 30);
+    if ('docTep' in b) m.docTep = b.docTep === true;
     if ('toiDaMoi10Phut' in b) m.toiDaMoi10Phut = soTrong(b.toiDaMoi10Phut, 1, 100);
     const cu = cauHinh().bot.bat;
     luuCauHinh({ bot: m });
@@ -179,6 +189,29 @@ const API = {
     else if (b.viec === 'dong-bo-nhom') return { so: await dongBoNhom() };
     else throw loi400('Không có việc này.');
     return trangThaiZalo();
+  },
+  'GET /api/ho-so': (q) => {
+    const c = layCuoc(q.get('cuoc') || '');
+    return { cuoc: hienCuoc(c), hoSo: layHoSo(c.id), nguoi: nguoiTrong(c.id), taiLieu: dsach('SELECT so, ten, nguoi, trang, loi, luc, length(chu) dai FROM taiLieu WHERE cuoc=? ORDER BY luc DESC LIMIT 100', c.id), hen: dsach('SELECT * FROM hen WHERE cuoc=? AND bat=1 ORDER BY ngay, gio', c.id) };
+  },
+  'POST /api/ho-so': async (q, b) => {
+    const c = layCuoc(chuoi(b.cuoc));
+    if ('chuDan' in b) danVeCuoc(c.id, chuoi(b.chuDan, 4000).trim());
+    if ('boNho' in b) { const g = layHoSo(c.id).ghiNho; g.splice(soTrong(b.boNho, 0, 100), 1); chay('UPDATE hoSo SET ghiNho=? WHERE cuoc=?', JSON.stringify(g), c.id); }
+    if (b.docLai) {
+      if (c.loai === 'nhom' && trangThaiZalo().trang === 'da-noi') await docLai(c.id);
+      await capNhatHoSo(c.id);
+    }
+    return API['GET /api/ho-so'](new URLSearchParams({ cuoc: c.id }));
+  },
+  'GET /api/tai-lieu': (q) => { const t = docTaiLieu(soTrong(q.get('so'), 1, 1e12)); if (!t) throw loi400('Không thấy tài liệu này.'); return t; },
+  'POST /api/tai-lieu': async (q, b) => { if (b.docLai) await docLaiTep(soTrong(b.docLai, 1, 1e12)); else chay('DELETE FROM taiLieu WHERE so=?', soTrong(b.xoa, 1, 1e12)); return { xong: true }; },
+  'GET /api/can-hoi': () => dsach("SELECT h.*, c.ten tenCuoc, c.loai loaiCuoc FROM canHoi h LEFT JOIN cuoc c ON c.id=h.cuoc ORDER BY trang='cho' DESC, so DESC LIMIT 100"),
+  'POST /api/can-hoi': async (q, b) => {
+    const so = soTrong(b.so, 1, 1e12);
+    if (b.bo) { chay("UPDATE canHoi SET trang='bo', lucTra=? WHERE so=? AND trang='cho'", Date.now(), so); phat('can-hoi'); return { xong: true }; }
+    const { ghiChu } = await traLoiHo(so, chuoi(b.traLoi, 4000), { nho: b.nho === true });
+    return { xong: true, ghiChu };
   },
   'GET /api/hen': () => dsach('SELECT h.*, c.ten tenCuoc FROM hen h LEFT JOIN cuoc c ON c.id=h.cuoc ORDER BY h.gio'),
   'POST /api/hen': (q, b) => {

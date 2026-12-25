@@ -1,7 +1,7 @@
 // Nối Zalo cá nhân qua thư viện zca-js (không chính thức): quét QR, nghe tin, gửi tin, tự nối lại.
 import fs from 'node:fs';
 import path from 'node:path';
-import { LoginQRCallbackEventType as QR, ThreadType, Zalo } from 'zca-js';
+import { GroupEventType, LoginQRCallbackEventType as QR, ThreadType, Zalo } from 'zca-js';
 import { DU_LIEU } from './cau-hinh.js';
 import { chay, coCuoc, lay, phat, suKien } from './so-tin.js';
 
@@ -14,9 +14,11 @@ let huyQR = null;
 let henNoiLai = null;
 let soLanHong = 0;
 let khiCoTin = async () => {};
+let khiVaoNhom = () => {};
 
 export const trangThaiZalo = () => ({ ...tt, coPhien: fs.existsSync(TEP_PHIEN) });
 export const khiTinDen = (f) => { khiCoTin = f; };
+export const khiDuocThem = (f) => { khiVaoNhom = f; };
 const doi = (moi) => { Object.assign(tt, moi); phat('zalo'); };
 const loiGon = (e) => String(e?.message || e || 'không rõ').slice(0, 200);
 
@@ -114,6 +116,13 @@ async function batDauNghe(moi, so) {
   moi.listener.on('message', (m) => {
     if (so === lan) nhan(m, uid).catch((e) => suKien('loi', `Không xử lý được một tin: ${loiGon(e)}`));
   });
+  moi.listener.on('group_event', (ev) => {
+    if (so !== lan || ev.type !== GroupEventType.JOIN || !ev.data?.updateMembers?.some((n) => String(n.id) === uid)) return;
+    const id = String(ev.threadId || ev.data.groupId);
+    coCuoc({ id, loai: 'nhom', ten: ev.data.groupName || '', anh: ev.data.avt || '' });
+    suKien('tin', `Bot vừa được thêm vào nhóm "${ev.data.groupName || id}".`);
+    khiVaoNhom(id);
+  });
   moi.listener.on('error', () => {});
   moi.listener.on('closed', (ma) => {
     if (so !== lan) return;
@@ -144,6 +153,13 @@ export function dongZalo() {
 const NHAN = [[/photo|gif/, 'anh', 'Ảnh'], [/voice/, 'thoai', 'Tin thoại'], [/sticker/, 'sticker', 'Sticker'], [/video/, 'video', 'Video'],
   [/file/, 'tep', 'Tệp'], [/location/, 'vi-tri', 'Vị trí'], [/recommend|link/, 'lien-ket', 'Liên kết']];
 
+/** Tên file kèm đuôi; Zalo có khi để đuôi riêng trong params. */
+function tenCuaTep(nd) {
+  const ten = String(nd?.title || 'Tệp').replace(/[\r\n]/g, ' ').slice(0, 200);
+  if (path.extname(ten)) return ten;
+  try { const { fileExt } = JSON.parse(nd.params); return fileExt ? `${ten}.${String(fileExt).replace(/\W/g, '')}` : ten; } catch { return ten; }
+}
+
 /** Đổi nội dung tin Zalo (chữ, ảnh, tệp…) thành chữ đọc được để ghi vào sổ. */
 export function docNoiDung(data) {
   const nd = data.content;
@@ -151,7 +167,9 @@ export function docNoiDung(data) {
   const [, loai, nhan] = NHAN.find(([mau]) => mau.test(data.msgType || '')) || [null, 'khac', 'Tin khác'];
   const phu = [nd?.title, nd?.description].filter((s) => typeof s === 'string' && s.trim()).join(' · ');
   const href = typeof nd?.href === 'string' && /^https?:\/\//.test(nd.href) ? nd.href : '';
-  return { loai, chu: `[${nhan}]${phu ? ` ${phu}` : ''}${loai === 'lien-ket' && href ? ` ${href}` : ''}`, duongDan: href };
+  const kq = { loai, chu: `[${nhan}]${phu ? ` ${phu}` : ''}${loai === 'lien-ket' && href ? ` ${href}` : ''}`, duongDan: href };
+  if (loai === 'tep') kq.tenTep = tenCuaTep(nd);
+  return kq;
 }
 
 /** Bỏ phần "@Tên" khỏi câu hỏi. */
@@ -199,12 +217,55 @@ async function xuLy(m, uid) {
   const id = String(m.threadId);
   await timTen(id, laNhom);
   coCuoc({ id, loai: laNhom ? 'nhom' : 'rieng', ten: !laNhom && !m.isSelf ? d.dName || '' : '' });
+  await khiCoTin(doiTin(m, uid));
+}
+
+/** Đổi một tin của zca-js thành dạng chung cho cả bot. */
+function doiTin(m, uid) {
+  const d = m.data;
   const nd = docNoiDung(d);
-  const nhacBot = !m.isSelf && laNhom && ((d.mentions || []).some((n) => String(n.uid) === uid) || String(d.quote?.ownerId || '') === uid);
-  await khiCoTin({
-    cuoc: id, maTin: String(d.msgId), nguoi: String(d.uidFrom), ten: d.dName || '', cuaMinh: m.isSelf, ...nd,
-    cauHoi: nd.loai === 'chu' ? boNhac(nd.chu, d.mentions, uid) : nd.chu, nhacBot, luc: Number(d.ts) || Date.now(), goc: d,
-  });
+  const nhac = m.type === ThreadType.Group ? d.mentions || [] : [];
+  const nhacBot = !m.isSelf && m.type === ThreadType.Group && (nhac.some((n) => String(n.uid) === uid) || String(d.quote?.ownerId || '') === uid);
+  return {
+    cuoc: String(m.threadId), maTin: String(d.msgId), nguoi: String(d.uidFrom), ten: d.dName || '', cuaMinh: m.isSelf, ...nd,
+    cauHoi: nd.loai === 'chu' ? boNhac(nd.chu, nhac, uid) : nd.chu, nhacBot, nhacNguoiKhac: !nhacBot && nhac.length > 0, luc: Number(d.ts) || Date.now(), goc: d,
+  };
+}
+
+/** Đọc các tin cũ mà Zalo còn cho xem trong nhóm, từ cũ tới mới. */
+export async function docTinCu(id, soTrang = 4) {
+  if (!api) throw new Error('Chưa nối Zalo.');
+  const uid = String(api.getOwnId());
+  const ra = new Map();
+  let truoc;
+  let isOld;
+  for (let i = 0; i < soTrang; i += 1) {
+    let t;
+    try { t = await api.getCloudMessage(id, truoc, { isOld }); } catch (e) { if (e?.code === -69 || i > 0) break; throw e; }
+    for (const m of t.groupMsgs || []) if (m.data?.msgId && m.data?.uidFrom) ra.set(String(m.data.msgId), { ...doiTin(m, uid), cuoc: id });
+    if (!t.hasMore || !t.lastMsgId || t.lastMsgId === truoc) break;
+    truoc = t.lastMsgId;
+    isOld = t.isOld;
+  }
+  return [...ra.values()].sort((a, b) => a.luc - b.luc);
+}
+
+/** Lấy tên những người trong nhóm, kể cả người chưa nhắn gì. */
+export async function layThanhVien(id) {
+  if (!api) throw new Error('Chưa nối Zalo.');
+  const g = (await api.getGroupInfo(id)).gridInfoMap?.[id];
+  if (!g) return 0;
+  coCuoc({ id, loai: 'nhom', ten: g.name || '', anh: g.avt || '' });
+  chay('UPDATE cuoc SET soNguoi=? WHERE id=?', g.totalMember || 0, id);
+  const uid = String(api.getOwnId());
+  const ids = [...new Set([...(g.memberIds || []), ...(g.memVerList || []).map((x) => String(x).split('_')[0])].map(String))].filter((x) => x && x !== uid).slice(0, 200);
+  for (let i = 0; i < ids.length; i += 50) {
+    const { profiles = {} } = await api.getGroupMembersInfo(ids.slice(i, i + 50));
+    for (const [k, p] of Object.entries(profiles)) {
+      chay('INSERT INTO thanhVien(cuoc,id,ten,luc) VALUES(?,?,?,?) ON CONFLICT(cuoc,id) DO UPDATE SET ten=excluded.ten, luc=excluded.luc', id, String(p.id || k).split('_')[0], p.displayName || p.zaloName || '', Date.now());
+    }
+  }
+  return ids.length;
 }
 
 export async function dongBoNhom() {
@@ -234,10 +295,13 @@ export function chiaTin(chu, max = 1800) {
 }
 
 /** Gửi chữ vào một cuộc. Trả về mã từng tin đã gửi. */
-export async function guiZalo(cuoc, chu, goc = null) {
+export async function guiZalo(cuoc, chu, goc = null, nhac = []) {
   if (!api || tt.trang !== 'da-noi') throw new Error('Zalo chưa nối nên không gửi được.');
   const loai = cuoc.loai === 'nhom' ? ThreadType.Group : ThreadType.User;
-  const { msgId } = (await api.sendMessage(goc && typeof goc.content === 'string' ? { msg: chu, quote: goc } : { msg: chu }, cuoc.id, loai)).message || {};
+  const tin = { msg: chu };
+  if (goc && typeof goc.content === 'string') tin.quote = goc;
+  if (nhac.length && cuoc.loai === 'nhom') tin.mentions = nhac;
+  const { msgId } = (await api.sendMessage(tin, cuoc.id, loai)).message || {};
   return msgId ? String(msgId) : null;
 }
 

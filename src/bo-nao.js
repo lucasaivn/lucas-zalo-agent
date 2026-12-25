@@ -61,7 +61,7 @@ function quet(goc) {
   return ra;
 }
 
-function catDoan(chu, tep) {
+export function catDoan(chu, tep) {
   const than = chu.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n/, '').replace(/\r/g, '');
   const doan = [];
   let muc = '';
@@ -114,9 +114,10 @@ export function napKho(batBuoc = false) {
   return lanQuet;
 }
 
+export const tim = (cauHoi, tuy) => timTrong(napKho().doan, cauHoi, tuy);
+
 /** Tìm đoạn liên quan (BM25, gõ không dấu vẫn ra). `phu` là các tin trước đó, để hiểu câu hỏi nối tiếp. */
-export function tim(cauHoi, { phu = '', soDoan = 6 } = {}) {
-  const { doan } = napKho();
+export function timTrong(doan, cauHoi, { phu = '', soDoan = 6 } = {}) {
   if (!doan.length) return [];
   const N = doan.length;
   const tb = doan.reduce((s, d) => s + d.tu.length, 0) / N;
@@ -174,20 +175,53 @@ const hai = (n) => String(n).padStart(2, '0');
 export const ngayMay = (d = new Date()) => `${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}`;
 export const gioMay = (d = new Date()) => `${hai(d.getHours())}:${hai(d.getMinutes())}`;
 
-/** Ghi thêm một tin vào nhật ký Markdown: Hoi thoai Zalo/<tên cuộc>/<ngày>.md, mở được bằng Obsidian. */
-export function ghiNhatKy(cuoc, tin) {
+/** Thư mục riêng của một cuộc trong kho: Hoi thoai Zalo/<tên cuộc>. Trả về null nếu chủ tắt việc ghi vào kho. */
+export function noiGhi(cuoc) {
   const { duongDan, ghiHoiThoai } = cauHinh().boNao;
-  if (!ghiHoiThoai || cuoc.id === 'web') return;
+  if (!ghiHoiThoai || cuoc.id === 'web') return null;
   const goc = duongDan && fs.existsSync(duongDan) ? path.join(duongDan, THU_MUC_CHAT) : path.join(DU_LIEU, 'hoi-thoai');
   if (!cuoc.thuMuc) {
     cuoc.thuMuc = `${tenAnToan(cuoc.ten)} (${cuoc.id.slice(-6)})`;
     chay('UPDATE cuoc SET thuMuc=? WHERE id=?', cuoc.thuMuc, cuoc.id);
   }
   const noi = path.join(goc, cuoc.thuMuc);
+  fs.mkdirSync(noi, { recursive: true });
+  return noi;
+}
+
+const dauNgay = (cuoc, d) => `---\nnguon: zalo\nloai: ${cuoc.loai}\nngay: ${ngayMay(d)}\n---\n\n# ${tenAnToan(cuoc.ten)}, ngày ${ngayMay(d)}\n\n`;
+function dongTin(tin) {
+  const ai = tin.vai === 'bot' ? `🤖 ${tin.ten}` : tin.ten || 'Không tên';
+  return `- **${gioMay(new Date(tin.luc))} ${ai}:** ${tin.chu.replace(/\r?\n/g, '\n  ')}\n`;
+}
+
+/** Ghi thêm một tin vào nhật ký Markdown của ngày đó, mở được bằng Obsidian. */
+export function ghiNhatKy(cuoc, tin) {
+  const noi = noiGhi(cuoc);
+  if (!noi) return;
   const d = new Date(tin.luc);
   const tep = path.join(noi, `${ngayMay(d)}.md`);
-  fs.mkdirSync(noi, { recursive: true });
-  const dau = fs.existsSync(tep) ? '' : `---\nnguon: zalo\nloai: ${cuoc.loai}\nngay: ${ngayMay(d)}\n---\n\n# ${tenAnToan(cuoc.ten)}, ngày ${ngayMay(d)}\n\n`;
-  const ai = tin.vai === 'bot' ? `🤖 ${tin.ten}` : tin.ten || 'Không tên';
-  fs.appendFileSync(tep, `${dau}- **${gioMay(d)} ${ai}:** ${tin.chu.replace(/\r?\n/g, '\n  ')}\n`);
+  fs.appendFileSync(tep, (fs.existsSync(tep) ? '' : dauNgay(cuoc, d)) + dongTin(tin));
+}
+
+/** Viết lại nhật ký của những ngày vừa đọc thêm tin cũ, để tin đúng thứ tự. */
+export function vietLaiNhatKy(cuoc, tin) {
+  const noi = noiGhi(cuoc);
+  if (!noi) return;
+  for (const [ngay, ds] of Map.groupBy(tin, (t) => ngayMay(new Date(t.luc)))) {
+    fs.writeFileSync(path.join(noi, `${ngay}.md`), dauNgay(cuoc, new Date(ds[0].luc)) + ds.map(dongTin).join(''));
+  }
+}
+
+/** Lưu một câu hỏi đáp chủ đã duyệt vào kho, ở nơi bot được đọc. Trả về tên ghi chú. */
+export function luuHoiDap(hoi, dap) {
+  const { thuMuc } = cauHinh().boNao;
+  if (!thuMuc.length) throw new Error('Chưa chọn thư mục bot được đọc nên chưa có chỗ lưu.');
+  const tm = thuMuc.includes('*') || thuMuc.includes('.') ? '' : `${thuMuc[0]}/`;
+  const tep = `${tm}Cau hoi da tra loi.md`;
+  const day = duongGhiChu(tep);
+  const gon = (s) => s.replace(/\s+/g, ' ').trim();
+  fs.appendFileSync(day, `${fs.existsSync(day) ? '' : '# Câu hỏi đã trả lời\n\nBot tự thêm khi bạn trả lời giúp và chọn ghi nhớ.\n'}\n## ${gon(hoi).slice(0, 200)}\n\n${dap.trim()}\n`);
+  napKho(true);
+  return tep;
 }

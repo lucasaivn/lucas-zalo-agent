@@ -1,6 +1,6 @@
 {
   "name": "lucas-zalo-agent",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Bot Zalo chạy trên máy của bạn: trả lời từ kho Obsidian, lưu mọi hội thoại, dùng tài khoản ChatGPT hoặc Claude có sẵn.",
   "type": "module",
   "private": true,
@@ -15,6 +15,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test thu/*.test.js"
   },
   "dependencies": {
+    "unpdf": "3.1.0",
     "zca-js": "2.4.0"
   }
 }

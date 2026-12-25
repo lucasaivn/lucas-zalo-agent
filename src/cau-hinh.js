@@ -20,6 +20,11 @@ export const MAC_DINH = {
     soTinNguCanh: 30,
     nghiKhiChuNhan: 30, // số phút bot im sau khi chủ tự nhắn vào cuộc đó
     toiDaMoi10Phut: 15,
+    chuId: '', // mã Zalo của chủ bot: người được bot hỏi lại và báo việc
+    hieuNhom: 'tra-loi', // lập hồ sơ: 'tat', 'tra-loi' (nhóm bot được nói) hoặc 'tat-ca'
+    moiBaoNhieuTin: 30, // cứ từng này tin mới thì đọc lại để cập nhật hồ sơ nhóm
+    noiTiep: 2, // số phút người vừa được trả lời có thể hỏi tiếp mà không cần tag
+    docTep: true, // đọc file Word, PDF, slide, Excel thả vào nhóm
   },
   boNao: { duongDan: path.join(GOC, 'bo-nao-mau'), thuMuc: ['*'], ghiHoiThoai: true },
   ai: { nguon: 'codex', codexModel: '', claudeModel: 'sonnet', apiUrl: '', apiKey: '', apiModel: '' },

@@ -9,6 +9,7 @@ const HINH = {
   nhom: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 6.5M18 14a7 7 0 014 6', bot: 'M12 3v4M5 7h14v12H5zM9 12v2M15 12v2M2 12v3M22 12v3',
   sach: 'M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2zM4 21V5M20 19v2H6', gio: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2', ai: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4',
   noi: 'M9 15l6-6M10 6l2-2a4.5 4.5 0 016.5 6.5l-2 2M14 18l-2 2A4.5 4.5 0 015.5 13.5l2-2', so: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', thuNghiem: 'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9',
+  hoi: 'M4 5h16v11H9l-5 4zM10 8.5a2 2 0 113 1.7c-.7.4-1 .7-1 1.3M12 13.6v.1',
   tim: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4', trang: 'M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z', menu: 'M4 6h16M4 12h16M4 18h16', gui: 'M4 12l16-8-6 16-3-6z', canh: 'M12 4l9 16H3zM12 10v4M12 17v.1', duoc: 'M5 12l5 5 9-10', tai: 'M20 11A8 8 0 006 6L4 8M4 4v4h4M4 13a8 8 0 0014 5l2-2M20 20v-4h-4', lui: 'M15 5l-7 7 7 7', tin: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8v.1', bang: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
 };
 const i = (t) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH[t]}"/></svg>`;
@@ -57,18 +58,20 @@ const the = (cot, mau, hinh, ten, than, phai = '') => `<section class="the ${cot
 const canh = (mau, hinh, chu) => `<div class="canh ${mau}">${i(hinh)}<div>${chu}</div></div>`;
 
 let chung = null;
-const MUC = [['Làm việc', [['tong-quan', 'nha', 'Tổng quan'], ['hop-thu', 'thu', 'Hộp thư'], ['lien-he', 'nguoi', 'Liên hệ'], ['chat-thu', 'thuNghiem', 'Chat thử']]],
+const MUC = [['Làm việc', [['tong-quan', 'nha', 'Tổng quan'], ['hop-thu', 'thu', 'Hộp thư'], ['can-tra-loi', 'hoi', 'Cần bạn trả lời'], ['lien-he', 'nguoi', 'Liên hệ'], ['chat-thu', 'thuNghiem', 'Chat thử']]],
   ['Bot', [['bot', 'bot', 'Bot'], ['nhom', 'nhom', 'Nhóm Zalo'], ['kien-thuc', 'sach', 'Bộ não Obsidian'], ['tu-dong', 'gio', 'Tự động']]],
   ['Hệ thống', [['zalo', 'noi', 'Kết nối Zalo'], ['ai', 'ai', 'AI'], ['nhat-ky', 'so', 'Nhật ký']]]];
 const TT_ZALO = { 'chua-noi': ['Zalo chưa nối', 'm-vang'], 'cho-quet': ['Chờ quét QR', 'm-xanh'], 'da-quet': ['Chờ xác nhận', 'm-xanh'], 'dang-noi': ['Đang nối Zalo', 'm-xanh'], 'da-noi': ['Zalo đã nối', 'm-la'], 'mat-noi': ['Mất kết nối', 'm-do'] };
 
 const dangO = () => (location.hash.slice(2).split('/')[0] || 'tong-quan');
+const MUC_CHA = { 'ho-so': 'nhom' }; // trang con thì sáng mục cha
 const thamSo = () => decodeURIComponent(location.hash.slice(2).split('/')[1] || '');
 
 function veKhung() {
-  const t = dangO();
+  const t = MUC_CHA[dangO()] || dangO();
+  const dem = { 'hop-thu': chung.chuaDoc, 'can-tra-loi': chung.canHoi };
   $('#ben').innerHTML = `<div class="hieu"><img src="/logo.svg" alt=""><div>${e(chung.cauHinh.bot.ten)}<small>Bot Zalo trên máy bạn</small></div></div>
-    ${MUC.map(([n, ds]) => `<div class="nhom-muc">${n}</div>${ds.map(([id, h, ten]) => `<a class="muc" href="#/${id}" ${id === t ? 'aria-current="page"' : ''}>${i(h)}${ten}${id === 'hop-thu' && chung.chuaDoc ? `<b>${chung.chuaDoc > 99 ? '99+' : chung.chuaDoc}</b>` : ''}</a>`).join('')}`).join('')}
+    ${MUC.map(([n, ds]) => `<div class="nhom-muc">${n}</div>${ds.map(([id, h, ten]) => `<a class="muc" href="#/${id}" ${id === t ? 'aria-current="page"' : ''}>${i(h)}${ten}${dem[id] ? `<b>${dem[id] > 99 ? '99+' : dem[id]}</b>` : ''}</a>`).join('')}`).join('')}
     <div class="chan-ben">Bộ mẫu của <a href="https://lucas.ai.vn" target="_blank" rel="noopener">lucas.ai.vn</a></div>`;
   const z = TT_ZALO[chung.zalo.trang];
   if (!$('#dau .day')) {
@@ -100,9 +103,12 @@ async function timTin(q) {
   hop(`<h2>Tìm “${e(q)}”</h2>${ds.map((t) => `<a class="dong" href="${t.cuoc === 'web' ? '#/chat-thu' : `#/hop-thu/${encodeURIComponent(t.cuoc)}`}" data-dong><div class="giua"><b>${e(t.ten)}</b> <span class="mo nho">trong ${e(tenCuoc({ ...t, ten: t.tenCuoc, id: t.cuoc }))}, ${luc(t.luc)}</span><div class="hai-dong">${e(t.chu)}</div></div></a>`).join('') || trong('tim', 'Không có tin nào khớp.')}<div class="cuoi"><button class="nut" data-dong>Đóng</button></div>`);
 }
 
-const nguonCua = (l) => { const ds = JSON.parse(l.nguon || '[]'); return ds.length ? `Ghi chú đã tra: ${ds.map((n) => e(n.replace(/\.md$/, ''))).join(', ')}` : 'Không tìm thấy ghi chú liên quan'; };
+const nguonCua = (l) => { const ds = JSON.parse(l.nguon || '[]'); return ds.length ? `Đã tra: ${ds.map((n) => e(n.replace(/\.md$/, ''))).join(', ')}` : 'Không dùng ghi chú hay file nào'; };
 const dongLuot = (l) => `<div class="dong"><span class="o-hinh ${l.loi ? 'm-do' : 'm-tim'}">${i(l.loi ? 'canh' : 'ai')}</span><div class="giua"><div class="hai-dong"><b>${e(l.hoi)}</b></div><div class="hai-dong ${l.loi ? '' : 'mo'}">${e(l.loi || l.tra)}</div><div class="mo nho">${e(l.cuoc === 'web' ? 'Chat thử' : tenCuoc({ ...l, ten: l.tenCuoc, id: l.cuoc }))}, ${luc(l.luc)}, ${e(l.ai)}, ${(l.ms / 1000).toFixed(1).replace('.', ',')} giây. ${l.loi ? '' : nguonCua(l)}</div></div></div>`;
 const dongSuKien = (s) => `<div class="dong"><span class="o-hinh ${s.muc === 'loi' ? 'm-do' : s.muc === 'tot' ? 'm-la' : 'm-xanh'}">${i(s.muc === 'loi' ? 'canh' : s.muc === 'tot' ? 'duoc' : 'tin')}</span><div class="giua" style="overflow-wrap:anywhere">${e(s.chu)}<div class="mo nho">${luc(s.luc)}</div></div></div>`;
+
+const tenThu = (ds) => { const t = (x) => (x === 7 ? 'Chủ nhật' : `Thứ ${x + 1}`); return ds.length > 2 && ds.at(-1) - ds[0] === ds.length - 1 ? `${t(ds[0])} tới ${t(ds.at(-1))}` : ds.map(t).join(', '); };
+const tenNgay = (n) => (n === 'moi-ngay' ? 'Mỗi ngày' : /^\d{4}/.test(n) ? `Một lần, ${n.split('-').reverse().join('/')}` : tenThu(n.split(',').map((x) => Number(x) || 7).sort((a, b) => a - b)));
 
 let lanVe = 0;
 /** Tải dữ liệu để vẽ trang; nếu người dùng đã sang trang khác thì bỏ, không vẽ đè. */
@@ -132,6 +138,8 @@ const TRANG = {
     const chao = nay.getHours() < 11 ? 'Chào buổi sáng' : nay.getHours() < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
     g.innerHTML = `${tieu(chao, chung.cauHinh.bot.bat ? 'Bot đang nghe, ghi lại và trả lời theo cách bạn đã đặt.' : 'Bot đang nghe và ghi lại. Bật công tắc ở góc trên khi muốn bot trả lời.')}
     ${ke >= 0 ? `<div class="buoc">${buoc.map((b, k) => `<a href="#/${b[1]}" class="${b[0] ? 'xong' : k === ke ? 'ke' : ''}"><span class="o-hinh ${b[0] ? 'm-la' : 'm-cam'}">${i(b[0] ? 'duoc' : b[2])}</span><div><b>${b[3]}</b><div class="mo nho">${b[4]}</div></div></a>`).join('')}</div>` : ''}
+    ${chung.canHoi ? canh('m-vang', 'hoi', `<b>${chung.canHoi} câu đang chờ bạn trả lời.</b> Bot chưa có thông tin nên đã chuyển cho bạn. <a href="#/can-tra-loi">Mở danh sách</a>`) : ''}
+    ${z && !chung.cauHinh.bot.chuId ? canh('m-xanh', 'nguoi', 'Chưa chọn chủ bot, nên bot chưa có ai để hỏi lại khi gặp câu khó. <a href="#/bot">Chọn ở trang Bot</a>') : ''}
     <div class="so">
       <div class="s1">${i('thu')}<b>${so(d.homNay.khach)}</b><span>tin nhận hôm nay</span></div>
       <div class="s2">${i('bot')}<b>${so(d.homNay.bot)}</b><span>tin bot trả lời hôm nay</span></div>
@@ -163,6 +171,20 @@ const TRANG = {
     dsCuoc = await nap('cuoc');
     veDs();
     if (thamSo()) await moCuoc(thamSo());
+  },
+
+  async 'can-tra-loi'(g) {
+    const ds = await nap('can-hoi');
+    const cho = ds.filter((c) => c.trang === 'cho');
+    const xong = ds.filter((c) => c.trang !== 'cho');
+    const noi = (c) => (c.loaiCuoc === 'nhom' ? `${e(c.tenNguoi || 'Một người')} hỏi trong nhóm ${e(c.tenCuoc)}` : `${e(c.tenCuoc || c.tenNguoi)} nhắn riêng`);
+    g.innerHTML = `${tieu('Cần bạn trả lời', 'Những câu bot chưa có thông tin. Bạn trả lời ở đây, bot gửi lại đúng người, đúng nhóm đã hỏi.')}
+      ${chung.chuTen ? canh('m-la', 'duoc', `Bot cũng nhắn riêng từng câu cho <b>${e(chung.chuTen)}</b>. Trả lời ngay trong Zalo cũng được.`) : canh('m-xanh', 'tin', 'Muốn bot nhắn riêng từng câu cho bạn qua Zalo thì <a href="#/bot">chọn chủ bot</a>.')}
+      <div class="luoi">${cho.map((c) => `<section class="the c6"><div class="hang" style="margin-bottom:8px"><span class="nhan m-vang">Câu ${c.so}</span><span class="mo nho">${noi(c)}, ${luc(c.luc)}</span></div><p style="font-weight:600;margin-bottom:12px;overflow-wrap:anywhere">${e(c.hoi)}</p>
+        <form data-so="${c.so}"><textarea name="traLoi" rows="3" required aria-label="Câu trả lời cho câu ${c.so}" placeholder="Viết câu trả lời sẽ gửi cho người hỏi"></textarea><label class="hang" style="margin-top:9px;flex-wrap:nowrap"><input type="checkbox" name="nho"><span>Lưu vào bộ não để lần sau bot tự trả lời</span></label><div class="cuoi"><button type="button" class="nut" data-bo="${c.so}">Bỏ qua câu này</button><button class="nut chinh">Gửi trả lời</button></div></form></section>`).join('') || `<section class="the c12">${trong('duoc', 'Không có câu nào đang chờ.')}</section>`}
+      ${xong.length ? the('c12', 'm-la', 'duoc', 'Đã xử lý', xong.slice(0, 30).map((c) => `<div class="dong"><div class="giua"><b>${e(c.hoi)}</b><div class="${c.trang === 'xong' ? '' : 'mo'}">${c.trang === 'xong' ? e(c.traLoi) : 'Đã bỏ qua'}</div><div class="mo nho">${noi(c)}, ${luc(c.lucTra || c.luc)}</div></div></div>`).join('')) : ''}</div>`;
+    $$('form[data-so]', g).forEach((f) => { f.onsubmit = (ev) => { ev.preventDefault(); lam(ev.submitter, async () => { const kq = await goi('can-hoi', { so: Number(f.dataset.so), traLoi: f.traLoi.value, nho: f.nho.checked }); bao(kq.ghiChu ? `Đã gửi và lưu vào ghi chú ${kq.ghiChu}.` : 'Đã gửi.'); await napChung(); await ve(); }); }; });
+    $$('[data-bo]', g).forEach((n) => { n.onclick = () => lam(n, async () => { await goi('can-hoi', { so: Number(n.dataset.bo), bo: true }); await napChung(); await ve(); }, 'Đã bỏ qua.'); });
   },
 
   async 'lien-he'(g) {
@@ -220,6 +242,7 @@ const TRANG = {
 
   async bot(g) {
     const b = chung.cauHinh.bot;
+    const nguoi = await nap('lien-he');
     g.innerHTML = `${tieu('Bot', 'Đặt tên, giao nhiệm vụ, chọn tính cách và quyết định khi nào bot được lên tiếng.')}
       ${b.bat ? canh('m-la', 'duoc', 'Bot đang trả lời theo các lựa chọn bên dưới.') : canh('m-vang', 'canh', 'Bot đang chỉ nghe và ghi. Nên chat thử cho ổn rồi mới bật công tắc ở góc trên.')}
       <form class="luoi" id="f">
@@ -235,17 +258,50 @@ const TRANG = {
           <label class="o"><span>Khi bạn tự nhắn, bot nghỉ bao nhiêu phút</span><input type="number" name="nghiKhiChuNhan" min="0" max="1440" value="${b.nghiKhiChuNhan}"><small>Để bot không chen vào lúc bạn đang nói chuyện. Đặt 0 nếu không cần.</small></label>
           <label class="o"><span>Số tin gần nhất đưa cho AI đọc</span><input type="number" name="soTinNguCanh" min="5" max="100" value="${b.soTinNguCanh}"></label>
           <label class="o"><span>Tối đa số lượt trả lời mỗi cuộc trong 10 phút</span><input type="number" name="toiDaMoi10Phut" min="1" max="100" value="${b.toiDaMoi10Phut}"><small>Chặn trường hợp bị hỏi dồn dập làm hết lượt AI.</small></label>`)}
+        ${the('c12', 'm-tim', 'nhom', 'Hiểu nhóm và báo lại cho bạn', `<div class="hai"><div>
+          <label class="o"><span>Chủ bot</span><select name="chuId"><option value="">Chưa chọn</option>${nguoi.map((n) => `<option value="${e(n.id)}" ${n.id === b.chuId ? 'selected' : ''}>${e(n.ten || 'Chưa có tên')} (${so(n.soTin)} tin, mã ${e(n.id.slice(-4))})</option>`).join('')}</select><small>Tài khoản Zalo chính của bạn. Bot nhắn riêng cho người này khi vừa vào nhóm mới và khi gặp câu chưa có thông tin. Chủ hỏi được chuyện của mọi nhóm, nên chọn đúng người. Chưa thấy tên mình thì nhắn cho số bot một tin rồi tải lại trang.</small></label>
+          <label class="o"><span>Lập hồ sơ nhóm</span><select name="hieuNhom">${[['tra-loi', 'Các cuộc bot được trả lời'], ['tat-ca', 'Mọi cuộc, kể cả cuộc chỉ nghe'], ['tat', 'Không lập hồ sơ']].map(([k, t]) => `<option value="${k}" ${b.hieuNhom === k ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Hồ sơ gồm: nhóm để làm gì, ai là ai, việc đang chạy, điều đã chốt. Mỗi lần cập nhật tốn một lượt AI.</small></label></div><div>
+          <label class="o"><span>Cập nhật hồ sơ sau mỗi bao nhiêu tin mới</span><input type="number" name="moiBaoNhieuTin" min="10" max="500" value="${b.moiBaoNhieuTin}"></label>
+          <label class="o"><span>Được hỏi tiếp không cần tag trong bao nhiêu phút</span><input type="number" name="noiTiep" min="0" max="30" value="${b.noiTiep}"><small>Chỉ áp dụng cho người vừa được bot trả lời. AI tự xét câu đó có hỏi bot không, nên tốn thêm lượt. Đặt 0 để luôn phải tag.</small></label>
+          <label class="chon"><input type="checkbox" name="docTep" ${b.docTep ? 'checked' : ''}><span>Đọc file thả vào nhóm<br><span class="mo nho">Word, PDF, PowerPoint, Excel, văn bản, tối đa 30 MB. Nội dung chỉ dùng trong đúng nhóm đó.</span></span></label></div></div>`)}
         <div class="c12"><button class="nut chinh">Lưu thay đổi</button> <a class="nut" href="#/chat-thu">Chat thử</a></div>
       </form>`;
-    $('#f').onsubmit = (ev) => { ev.preventDefault(); lam(ev.submitter, async () => { await goi('bot', Object.fromEntries(new FormData(ev.target))); await napChung(); }, 'Đã lưu.'); };
+    $('#f').onsubmit = (ev) => { ev.preventDefault(); lam(ev.submitter, async () => { await goi('bot', { ...Object.fromEntries(new FormData(ev.target)), docTep: ev.target.docTep.checked }); await napChung(); }, 'Đã lưu.'); };
   },
 
   async nhom(g) {
     const ds = (await nap('cuoc')).filter((c) => c.loai === 'nhom');
     g.innerHTML = `${tieu('Nhóm Zalo', `Mặc định cho nhóm: ${CHE_DO[chung.cauHinh.bot.cheDoNhom][0].toLowerCase()}. Tin trong nhóm luôn được ghi lại, kể cả khi bot không trả lời.`, `<button class="nut chinh" id="dong-bo" ${chung.zalo.trang === 'da-noi' ? '' : 'disabled'}>${i('tai')}Lấy danh sách nhóm</button>`)}
-      <section class="the"><div class="bang" style="margin-top:-18px"><table><thead><tr><th>Nhóm</th><th>Thành viên</th><th>Tin gần nhất</th><th>Đang áp dụng</th><th>Cách trả lời</th></tr></thead><tbody>${ds.map((c) => `<tr><td><a class="hang" style="flex-wrap:nowrap;color:inherit;text-decoration:none" href="#/hop-thu/${encodeURIComponent(c.id)}">${anh(c)}<b>${e(tenCuoc(c))}</b></a></td><td>${c.soNguoi ? so(c.soNguoi) : ''}</td><td>${luc(c.luc)}</td><td>${nhanCheDo(c)}</td><td>${chonCheDo(c, `data-cd="${e(c.id)}"`)}</td></tr>`).join('') || `<tr><td colspan="5">${trong('nhom', chung.zalo.trang === 'da-noi' ? 'Bấm Lấy danh sách nhóm để xem các nhóm số này đang ở.' : 'Nối Zalo trước, rồi lấy danh sách nhóm.')}</td></tr>`}</tbody></table></div></section>`;
+      <section class="the"><div class="bang" style="margin-top:-18px"><table><thead><tr><th>Nhóm</th><th>Thành viên</th><th>Tin gần nhất</th><th>Đang áp dụng</th><th>Cách trả lời</th><th></th></tr></thead><tbody>${ds.map((c) => `<tr><td><a class="hang" style="flex-wrap:nowrap;color:inherit;text-decoration:none" href="#/hop-thu/${encodeURIComponent(c.id)}">${anh(c)}<b>${e(tenCuoc(c))}</b></a></td><td>${c.soNguoi ? so(c.soNguoi) : ''}</td><td>${luc(c.luc)}</td><td>${nhanCheDo(c)}</td><td>${chonCheDo(c, `data-cd="${e(c.id)}"`)}</td><td><a class="nut be" href="#/ho-so/${encodeURIComponent(c.id)}">Hồ sơ</a></td></tr>`).join('') || `<tr><td colspan="6">${trong('nhom', chung.zalo.trang === 'da-noi' ? 'Bấm Lấy danh sách nhóm để xem các nhóm số này đang ở.' : 'Nối Zalo trước, rồi lấy danh sách nhóm.')}</td></tr>`}</tbody></table></div></section>`;
     $('#dong-bo').onclick = (ev) => lam(ev.currentTarget, async () => { const { so: n } = await goi('zalo', { viec: 'dong-bo-nhom' }); bao(`Đã lấy ${n} nhóm.`); await ve(); });
     $$('[data-cd]', g).forEach((n) => { n.onchange = () => lam(n, async () => { await goi('cuoc', { id: n.dataset.cd, cheDo: n.value || null }); await ve(); }, 'Đã đổi cách trả lời.'); });
+  },
+
+  async 'ho-so'(g) {
+    const id = thamSo();
+    const d = await nap(`ho-so?cuoc=${encodeURIComponent(id)}`);
+    const h = d.hoSo.duLieu;
+    const LOAI = { 'noi-bo': 'Nội bộ', khach: 'Có khách hàng', 'doi-tac': 'Đối tác', 'hoc-vien': 'Lớp học', 'gia-dinh': 'Gia đình, bạn bè', khac: 'Khác', 'chua-ro': 'Chưa rõ loại' };
+    const mauViec = { 'đang làm': 'm-xanh', xong: 'm-la', 'đang kẹt': 'm-do' };
+    const coTin = d.nguoi.filter((n) => n.vaiTro || n.dangLam || n.canHoTro);
+    const conLai = d.nguoi.filter((n) => !coTin.includes(n));
+    g.innerHTML = `${tieu(e(tenCuoc(d.cuoc)), d.hoSo.luc ? `Bot cập nhật hồ sơ lúc ${luc(d.hoSo.luc)}.` : 'Bot chưa lập hồ sơ cho cuộc này.', `<a class="nut" href="#/hop-thu/${encodeURIComponent(id)}">${i('thu')}Xem tin nhắn</a><button class="nut chinh" id="doc-lai" ${chung.ai.sanSang ? '' : 'disabled'}>${i('tai')}Đọc lại ngay</button>`)}
+      ${d.hoSo.loi ? canh('m-do', 'canh', `Lần cập nhật gần nhất chưa xong: ${e(d.hoSo.loi)}`) : ''}
+      <div class="luoi">
+        ${the('c7', 'm-cam', 'nhom', 'Bot hiểu cuộc này là', h.tomTat ? `<span class="nhan m-cam">${LOAI[h.loai]}</span><p style="margin-top:10px">${e(h.tomTat)}</p>${h.canHoi.length ? `<p style="font-weight:600;margin:16px 0 4px">Bot còn chưa rõ</p><ul style="margin:0;padding-left:20px">${h.canHoi.map((c) => `<li>${e(c)}</li>`).join('')}</ul>` : ''}` : trong('nhom', 'Chưa có gì. Bot tự lập hồ sơ khi cuộc này có từ 8 tin trở lên, hoặc bấm Đọc lại ngay.'))}
+        ${the('c5', 'm-vang', 'bot', 'Bạn dặn bot về cuộc này', `<form id="dan"><label class="o"><textarea name="chuDan" rows="5" aria-label="Điều dặn bot về cuộc này" placeholder="Ví dụ: Đây là nhóm nội bộ. Lan là trưởng phòng kho, có việc gì về hàng thì hỏi Lan.">${e(d.hoSo.chuDan)}</textarea><small>Bot tin phần này hơn những gì nó tự đoán. Sửa chỗ bot hiểu sai cũng viết ở đây.</small></label><button class="nut chinh">Lưu</button></form>`)}
+        ${the('c7', 'm-xanh', 'nguoi', 'Ai là ai', `${coTin.map((n) => `<div class="dong">${anh({ id: n.id, ten: n.ten })}<div class="giua"><b>${e(n.ten)}</b>${n.vaiTro ? ` <span class="nhan ${n.chac === false ? 'm-vang' : 'm-la'}">${e(n.vaiTro)}${n.chac === false ? ', bot đoán' : ''}</span>` : ''}${n.dangLam ? `<div>Đang làm: ${e(n.dangLam)}</div>` : ''}${n.canHoTro ? `<div>Cần hỗ trợ: ${e(n.canHoTro)}</div>` : ''}</div></div>`).join('')}${conLai.length ? `<p class="mo nho" style="margin-top:12px">Chưa rõ vai trò: ${conLai.slice(0, 40).map((n) => e(n.ten)).join(', ')}${conLai.length > 40 ? ` và ${conLai.length - 40} người khác` : ''}.</p>` : ''}${d.nguoi.length ? '' : trong('nguoi', 'Chưa biết ai trong cuộc này.')}`)}
+        ${the('c5', 'm-tim', 'gio', 'Việc và lịch nhắc', `${h.viec.map((v) => `<div class="dong"><div class="giua"><b>${e(v.noiDung)}</b><div class="mo nho">${[v.ai, v.han && `hạn ${v.han}`].filter(Boolean).map(e).join(', ')}</div></div><span class="nhan ${mauViec[v.trang]}">${v.trang}</span></div>`).join('')}${d.hen.map((x) => `<div class="dong"><span class="o-hinh m-tim">${i('gio')}</span><div class="giua"><b>${e(x.gio)}, ${tenNgay(x.ngay)}</b><div class="hai-dong">${e(x.noiDung)}</div></div></div>`).join('')}${h.viec.length || d.hen.length ? '<a class="nut be" style="margin-top:10px" href="#/tu-dong">Sửa lịch nhắc</a>' : trong('gio', 'Chưa có việc hay lịch nhắc nào.')}`)}
+        ${the('c7', 'm-la', 'so', 'File đã gửi vào cuộc này', d.taiLieu.map((t) => `<div class="dong"><span class="o-hinh ${t.trang === 'loi' ? 'm-do' : t.trang === 'xong' ? 'm-la' : 'm-xanh'}">${i(t.trang === 'loi' ? 'canh' : 'so')}</span><div class="giua"><b style="overflow-wrap:anywhere">${e(t.ten)}</b><div class="${t.trang === 'loi' ? '' : 'mo'} nho">${t.trang === 'loi' ? e(t.loi) : t.trang === 'xong' ? `${e(t.nguoi)} gửi, ${luc(t.luc)}, đọc được ${so(t.dai)} ký tự` : 'Đang đọc'}</div></div>${t.trang === 'xong' ? `<button class="nut be" data-xem="${t.so}">Xem</button>` : t.trang === 'loi' ? `<button class="nut be" data-doc-lai="${t.so}">Đọc lại</button>` : ''}<button class="nut be do" data-xoa="${t.so}">Xóa</button></div>`).join('') || trong('so', 'Chưa có file nào. Thả file Word, PDF, slide hoặc Excel vào nhóm rồi tag bot hỏi.'))}
+        ${the('c5', 'm-xanh', 'sach', 'Đã chốt và nhờ nhớ', `${h.quyetDinh.map((q) => `<div class="dong"><div class="giua">${e(q)}</div></div>`).join('')}${d.hoSo.ghiNho.map((x, k) => `<div class="dong"><div class="giua">${e(x.chu)}<div class="mo nho">${e(x.ai)} nhờ nhớ, ${e(x.ngay)}</div></div><button class="nut be do" data-bo-nho="${k}">Xóa</button></div>`).join('')}${h.quyetDinh.length || d.hoSo.ghiNho.length ? '' : trong('sach', 'Chưa có. Trong nhóm, tag bot và nói "nhớ giúp…".')}`)}
+      </div>`;
+    const luu = (n, than, chu) => lam(n, async () => { await goi('ho-so', { cuoc: id, ...than }); await ve(); }, chu);
+    $('#doc-lai').onclick = (ev) => { ev.currentTarget.innerHTML = '<span class="quay"></span>Đang đọc'; luu(ev.currentTarget, { docLai: true }, 'Đã cập nhật hồ sơ.').then(() => { if ($('#doc-lai .quay')) ve(); }); };
+    $('#dan').onsubmit = (ev) => { ev.preventDefault(); luu(ev.submitter, { chuDan: ev.target.chuDan.value }, 'Đã lưu.'); };
+    $$('[data-bo-nho]', g).forEach((n) => { n.onclick = () => luu(n, { boNho: Number(n.dataset.boNho) }, 'Đã xóa.'); });
+    $$('[data-xem]', g).forEach((n) => { n.onclick = async () => { const t = await lam(n, () => goi(`tai-lieu?so=${n.dataset.xem}`)); if (t) hop(`<h2>${e(t.ten)}</h2><pre class="ghi">${e(t.chu.slice(0, 60000))}</pre><div class="cuoi"><button class="nut" data-dong>Đóng</button></div>`); }; });
+    $$('[data-doc-lai]', g).forEach((n) => { n.onclick = () => lam(n, async () => { await goi('tai-lieu', { docLai: Number(n.dataset.docLai) }); await ve(); }); });
+    $$('[data-xoa]', g).forEach((n) => { n.onclick = () => lam(n, async () => { await goi('tai-lieu', { xoa: Number(n.dataset.xoa) }); await ve(); }, 'Đã xóa khỏi trí nhớ của bot.'); });
   },
 
   async 'kien-thuc'(g) {
@@ -285,9 +341,8 @@ const TRANG = {
 
   async 'tu-dong'(g) {
     const [ds, cuoc] = await Promise.all([nap('hen'), nap('cuoc')]);
-    const tenNgay = (n) => (n === 'moi-ngay' ? 'Mỗi ngày' : /^\d{4}/.test(n) ? `Một lần, ${n.split('-').reverse().join('/')}` : n.split(',').map((x) => (x === '0' ? 'Chủ nhật' : `Thứ ${Number(x) + 1}`)).join(', '));
-    g.innerHTML = `${tieu('Tự động', 'Hẹn giờ gửi một tin vào một nhóm hoặc một người. Lịch vẫn gửi kể cả khi công tắc trả lời đang tắt, miễn là Zalo đang nối và máy đang mở.', `<button class="nut chinh" id="moi" ${cuoc.length ? '' : 'disabled'}>Thêm lịch hẹn</button>`)}
-      <section class="the">${ds.map((h) => `<div class="dong"><span class="o-hinh ${h.bat ? 'm-tim' : 'm-vang'}">${i('gio')}</span><div class="giua"><b>${e(h.gio)}, ${tenNgay(h.ngay)}</b> <span class="mo">vào ${e(tenCuoc({ ...h, ten: h.tenCuoc, id: h.cuoc }))}</span><div class="hai-dong">${h.kieu === 'ai' ? 'AI soạn theo yêu cầu: ' : ''}${e(h.noiDung)}</div>${h.ketQua ? `<div class="mo nho">${e(h.ketQua)}</div>` : ''}</div><button class="cong" role="switch" aria-checked="${Boolean(h.bat)}" aria-label="Bật lịch này" data-bat="${h.so}"><i></i></button><button class="nut be" data-gui="${h.so}">Gửi ngay</button><button class="nut be do" data-xoa="${h.so}">Xóa</button></div>`).join('') || trong('gio', cuoc.length ? 'Chưa có lịch nào. Ví dụ hay dùng: 8 giờ sáng nhắc nhóm báo cáo việc trong ngày.' : 'Cần có ít nhất một cuộc trò chuyện. Nối Zalo rồi lấy danh sách nhóm trước.')}</section>`;
+    g.innerHTML = `${tieu('Tự động', 'Hẹn giờ gửi một tin vào một nhóm hoặc một người. Trong nhóm, tag bot và nói "8 giờ sáng mai nhắc Lan nộp báo cáo" thì lịch cũng hiện ở đây. Lịch vẫn gửi kể cả khi công tắc trả lời đang tắt, miễn là Zalo đang nối và máy đang mở.', `<button class="nut chinh" id="moi" ${cuoc.length ? '' : 'disabled'}>Thêm lịch hẹn</button>`)}
+      <section class="the">${ds.map((h) => `<div class="dong"><span class="o-hinh ${h.bat ? 'm-tim' : 'm-vang'}">${i('gio')}</span><div class="giua"><b>${e(h.gio)}, ${tenNgay(h.ngay)}</b> <span class="mo">vào ${e(tenCuoc({ ...h, ten: h.tenCuoc, id: h.cuoc }))}</span><div class="hai-dong">${h.kieu === 'ai' ? 'AI soạn theo yêu cầu: ' : ''}${e(h.noiDung)}</div>${h.nguoiTao || JSON.parse(h.tag || '[]').length ? `<div class="mo nho">${[h.nguoiTao && `${e(h.nguoiTao)} nhờ`, JSON.parse(h.tag || '[]').length && `nhắc tên ${JSON.parse(h.tag).map((x) => e(x.ten)).join(', ')}`].filter(Boolean).join(', ')}</div>` : ''}${h.ketQua ? `<div class="mo nho">${e(h.ketQua)}</div>` : ''}</div><button class="cong" role="switch" aria-checked="${Boolean(h.bat)}" aria-label="Bật lịch này" data-bat="${h.so}"><i></i></button><button class="nut be" data-gui="${h.so}">Gửi ngay</button><button class="nut be do" data-xoa="${h.so}">Xóa</button></div>`).join('') || trong('gio', cuoc.length ? 'Chưa có lịch nào. Ví dụ hay dùng: 8 giờ sáng nhắc nhóm báo cáo việc trong ngày.' : 'Cần có ít nhất một cuộc trò chuyện. Nối Zalo rồi lấy danh sách nhóm trước.')}</section>`;
     $('#moi').onclick = () => hop(`<h2>Thêm lịch hẹn</h2><form id="fh"><label class="o"><span>Gửi vào</span><select name="cuoc" required>${cuoc.map((c) => `<option value="${e(c.id)}">${e(tenCuoc(c))}${c.loai === 'nhom' ? ' (nhóm)' : ''}</option>`).join('')}</select></label>
       <div class="hai"><label class="o"><span>Giờ</span><input type="time" name="gio" value="08:00" required></label><label class="o"><span>Lặp lại</span><select name="lap"><option value="moi-ngay">Mỗi ngày</option><option value="1,2,3,4,5">Thứ 2 tới thứ 6</option>${[1, 2, 3, 4, 5, 6, 0].map((x) => `<option value="${x}">${x ? `Thứ ${x + 1}` : 'Chủ nhật'} hằng tuần</option>`).join('')}<option value="mot">Một lần</option></select></label></div>
       <label class="o" id="o-ngay" hidden><span>Ngày gửi</span><input type="date" name="mot"></label>
@@ -397,6 +452,7 @@ async function moCuoc(id) {
 function veTT(c, d) {
   const nghi = c.nghiDen > Date.now();
   $('#tt').innerHTML = `<button class="nut be nut-tt" id="dong-tt">Đóng</button><div style="text-align:center;display:grid;justify-items:center;gap:7px">${anh(c)}<b>${e(tenCuoc(c))}</b><span class="mo nho">${c.loai === 'nhom' ? `Nhóm${c.soNguoi ? `, ${so(c.soNguoi)} người` : ''}` : 'Nhắn riêng'}</span></div>
+    <a class="nut" style="width:100%;margin-top:14px" href="#/ho-so/${encodeURIComponent(c.id)}">${i('nhom')}Bot hiểu gì về cuộc này</a>
     <h3>Bot trong cuộc này</h3>${chonCheDo(c, 'id="cd"')}
     <button class="nut" id="nghi" style="width:100%;margin-top:9px">${nghi ? 'Cho bot làm việc lại' : 'Cho bot nghỉ 1 giờ'}</button>
     ${d.lienHe ? `<h3>Ghi chú về người này</h3><p class="${d.lienHe.ghiChu ? '' : 'mo'}" style="white-space:pre-wrap">${e(d.lienHe.ghiChu || 'Chưa có.')}</p><button class="nut be" id="sua-lh" style="margin-top:8px">Sửa ghi chú</button>` : ''}
@@ -447,7 +503,7 @@ async function ve() {
     if (lan !== lanVe) return;
     g.dataset.trang = ten;
     g.scrollTop = cuon;
-    document.title = `${MUC.flatMap((m) => m[1]).find((m) => m[0] === ten)[2]} · Bot Zalo`;
+    document.title = `${MUC.flatMap((m) => m[1]).find((m) => m[0] === (MUC_CHA[ten] || ten))[2]} · Bot Zalo`;
   } catch (l) { if (lan === lanVe) g.innerHTML = trong('canh', e(l.message)); }
 }
 let henVe = null;
@@ -459,6 +515,9 @@ function khiCoTin(m) {
       await napChung();
       const t = dangO();
       if ($('#hop').open) return;
+      // Đang gõ dở thì không vẽ lại, để khỏi mất chữ.
+      if ($$('textarea', $('#trang')).some((o) => o.value !== o.defaultValue) || $('#trang :focus')?.matches('textarea,input')) return;
+      if ((t === 'can-tra-loi' && m.loai === 'can-hoi') || (t === 'ho-so' && ['ho-so', 'tai-lieu', 'hen'].includes(m.loai)) || (t === 'tu-dong' && m.loai === 'hen')) { await ve(); return; }
       if (t === 'tong-quan' || t === 'nhat-ky' || (t === 'zalo' && m.loai !== 'tin')) await ve();
     } catch { /* bot vừa dừng: nút bấm sẽ báo */ }
   }, 400);

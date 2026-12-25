@@ -19,7 +19,8 @@ const { cauHinh, luuCauHinh } = await import('../src/cau-hinh.js');
 const { db, chay, coCuoc, dsach, lay } = await import('../src/so-tin.js');
 const { duongGhiChu, THU_MUC_CHAT, tim } = await import('../src/bo-nao.js');
 const { datAiGiaLap } = await import('../src/ai.js');
-const { datGuiGiaLap, dungLoiNhac, lamSach, nhanTin } = await import('../src/tro-ly.js');
+const { datGuiGiaLap } = await import('../src/gui.js');
+const { datTinCuGiaLap, dungLoiNhac, lamSach, nhanTin } = await import('../src/tro-ly.js');
 const { boNhac, chiaTin, docNoiDung } = await import('../src/zalo.js');
 const { denGio } = await import('../src/hen-gio.js');
 const { moMayChu } = await import('../src/may-chu.js');
@@ -34,15 +35,16 @@ let soMa = 0;
 let traAI = async () => 'Dạ 750.000đ ạ.';
 datAiGiaLap((p) => { hoi.push(p); return traAI(); });
 datGuiGiaLap(async (c, chu) => { gui.push([c.id, chu]); soMa += 1; return `bot-${soMa}`; });
+datTinCuGiaLap({ docTinCu: async () => [], layThanhVien: async () => 0 });
 const cho = (ms = 200) => new Promise((r) => setTimeout(r, ms));
 const tin = (them) => { soMa += 1; return { cuoc: 'g1', maTin: `m-${soMa}`, nguoi: 'u1', ten: 'An', cuaMinh: false, loai: 'chu', chu: 'chào', cauHoi: them.chu || 'chào', nhacBot: false, luc: Date.now(), ...them }; };
 
 beforeEach(() => {
-  for (const b of ['tin', 'cuoc', 'lienHe', 'luot', 'hen']) db.exec(`DELETE FROM ${b}`);
+  for (const b of ['tin', 'cuoc', 'lienHe', 'luot', 'hen', 'hoSo', 'thanhVien', 'taiLieu', 'canHoi']) db.exec(`DELETE FROM ${b}`);
   hoi = [];
   gui = [];
   traAI = async () => 'Dạ 750.000đ ạ.';
-  luuCauHinh({ bot: { bat: true, cheDoNhom: 'tag', cheDoRieng: 'luon', nghiKhiChuNhan: 30, toiDaMoi10Phut: 15 }, boNao: { duongDan: KHO, thuMuc: ['San-pham'], ghiHoiThoai: true } });
+  luuCauHinh({ bot: { bat: true, cheDoNhom: 'tag', cheDoRieng: 'luon', nghiKhiChuNhan: 30, toiDaMoi10Phut: 15, chuId: '', noiTiep: 0, hieuNhom: 'tat', docTep: true }, boNao: { duongDan: KHO, thuMuc: ['San-pham'], ghiHoiThoai: true } });
   coCuoc({ id: 'g1', loai: 'nhom', ten: 'Nhóm Khách' });
   coCuoc({ id: 'u1', loai: 'rieng', ten: 'An' });
   coCuoc({ id: 'u2', loai: 'rieng', ten: 'Bình' });

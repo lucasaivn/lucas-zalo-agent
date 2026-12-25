@@ -2,9 +2,9 @@
 import { spawn } from 'node:child_process';
 import { batHenGio } from './hen-gio.js';
 import { moMayChu } from './may-chu.js';
-import { db } from './so-tin.js';
-import { nhanTin } from './tro-ly.js';
-import { dongZalo, khiTinDen, noiLai } from './zalo.js';
+import { db, lay } from './so-tin.js';
+import { duocNoi, lamQuen, nhanTin, soatHoSo } from './tro-ly.js';
+import { dongZalo, khiDuocThem, khiTinDen, noiLai } from './zalo.js';
 
 const CONG = Number(process.env.PORT) || 3899;
 const diaChi = `http://localhost:${CONG}`;
@@ -25,6 +25,9 @@ try {
 }
 console.log(`\n  Bot Zalo đang chạy. Trang quản trị: ${diaChi}\n  Đóng cửa sổ này là bot dừng.\n`);
 khiTinDen(nhanTin);
+// Vừa được thêm vào nhóm: chờ Zalo sắp xếp xong rồi mới đọc và làm quen.
+khiDuocThem((id) => setTimeout(() => { if (duocNoi(lay('SELECT * FROM cuoc WHERE id=?', id))) lamQuen(id); }, 8000));
+setInterval(soatHoSo, 60000);
 batHenGio();
 noiLai();
 moTrinhDuyet();

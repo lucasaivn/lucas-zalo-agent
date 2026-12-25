@@ -98,6 +98,8 @@ const API = {
     if ('bat' in b) m.bat = b.bat === true;
     if ('ten' in b) { m.ten = chuoi(b.ten, 60).trim(); if (!m.ten) throw loi400('Bot cần có tên.'); }
     if ('tinhCach' in b) m.tinhCach = chuoi(b.tinhCach);
+    if ('nhiemVu' in b) m.nhiemVu = chuoi(b.nhiemVu);
+    if ('khongLam' in b) m.khongLam = chuoi(b.khongLam);
     if ('ghiNho' in b) m.ghiNho = chuoi(b.ghiNho, 8000);
     if ('cheDoNhom' in b) m.cheDoNhom = trongDs(b.cheDoNhom, CHE_DO);
     if ('cheDoRieng' in b) m.cheDoRieng = trongDs(b.cheDoRieng, ['nghe', 'luon']);

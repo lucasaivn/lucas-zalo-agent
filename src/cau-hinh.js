@@ -11,7 +11,9 @@ export const MAC_DINH = {
   bot: {
     bat: false, // công tắc tổng: tắt thì bot chỉ nghe và ghi
     ten: 'Trợ lý AI',
-    tinhCach: 'Bạn là trợ lý của doanh nghiệp. Xưng "em", gọi người nhắn là "anh/chị". Thân thiện, trả lời ngắn gọn, đi thẳng vào ý.',
+    nhiemVu: 'Trả lời câu hỏi về sản phẩm, giá, chính sách và thông tin của doanh nghiệp. Khách muốn mua hoặc đặt thì hỏi nhu cầu và báo người phụ trách liên hệ lại.',
+    tinhCach: 'Xưng "em", gọi người nhắn là "anh/chị". Thân thiện, trả lời ngắn gọn, đi thẳng vào ý.',
+    khongLam: 'Không tự giảm giá, không hứa thay chủ, không bàn chuyện riêng của khách khác.',
     ghiNho: '',
     cheDoNhom: 'tag',
     cheDoRieng: 'luon',

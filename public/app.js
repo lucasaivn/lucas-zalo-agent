@@ -58,7 +58,7 @@ const canh = (mau, hinh, chu) => `<div class="canh ${mau}">${i(hinh)}<div>${chu}
 
 let chung = null;
 const MUC = [['Làm việc', [['tong-quan', 'nha', 'Tổng quan'], ['hop-thu', 'thu', 'Hộp thư'], ['lien-he', 'nguoi', 'Liên hệ'], ['chat-thu', 'thuNghiem', 'Chat thử']]],
-  ['Bot', [['bot', 'bot', 'Bot'], ['nhom', 'nhom', 'Nhóm Zalo'], ['kien-thuc', 'sach', 'Kiến thức & trí nhớ'], ['tu-dong', 'gio', 'Tự động']]],
+  ['Bot', [['bot', 'bot', 'Bot'], ['nhom', 'nhom', 'Nhóm Zalo'], ['kien-thuc', 'sach', 'Bộ não Obsidian'], ['tu-dong', 'gio', 'Tự động']]],
   ['Hệ thống', [['zalo', 'noi', 'Kết nối Zalo'], ['ai', 'ai', 'AI'], ['nhat-ky', 'so', 'Nhật ký']]]];
 const TT_ZALO = { 'chua-noi': ['Zalo chưa nối', 'm-vang'], 'cho-quet': ['Chờ quét QR', 'm-xanh'], 'da-quet': ['Chờ xác nhận', 'm-xanh'], 'dang-noi': ['Đang nối Zalo', 'm-xanh'], 'da-noi': ['Zalo đã nối', 'm-la'], 'mat-noi': ['Mất kết nối', 'm-do'] };
 
@@ -148,7 +148,7 @@ const TRANG = {
         <div class="dong"><div class="giua"><b>Bộ não</b><div class="mo nho mot">${e(chung.cauHinh.boNao.duongDan.split(/[\\/]/).pop())}</div></div><span class="nhan ${chung.kho.soTep ? 'm-la' : 'm-vang'}">${so(chung.kho.soTep)} ghi chú</span></div>
         <div class="dong"><div class="giua"><b>Hẹn giờ</b><div class="mo nho mot">${d.hen[0] ? `Gần nhất: ${d.hen[0].gio}` : 'Chưa có lịch'}</div></div><span class="nhan m-tim">${d.tong.hen} đang bật</span></div>`)}
       ${the('c7', 'm-xanh', 'thu', 'Hội thoại gần đây', d.cuoc.map((c) => `<a class="dong" href="#/hop-thu/${encodeURIComponent(c.id)}">${anh(c)}<div class="giua"><b class="mot">${e(tenCuoc(c))}</b><span class="mo nho mot">${e(c.tinCuoi)}</span></div><span class="mo nho">${luc(c.luc)}</span></a>`).join('') || trong('thu', 'Chưa có tin nào. Nối Zalo xong, tin mới sẽ hiện ở đây.'), '<a class="nut be" href="#/hop-thu">Mở hộp thư</a>')}
-      ${the('c5', 'm-vang', 'ai', 'Thao tác nhanh', `<div class="hai" style="gap:9px">${[['chat-thu', 'thuNghiem', 'Chat thử với bot'], ['kien-thuc', 'sach', 'Sửa kiến thức'], ['nhom', 'nhom', 'Phân quyền nhóm'], ['tu-dong', 'gio', 'Hẹn giờ gửi tin'], ['ai', 'ai', 'Đổi nguồn AI'], ['bot', 'bot', 'Sửa tính cách bot']].map((x) => `<a class="nut" style="justify-content:flex-start;white-space:normal" href="#/${x[0]}">${i(x[1])}${x[2]}</a>`).join('')}</div>`)}
+      ${the('c5', 'm-vang', 'ai', 'Thao tác nhanh', `<div class="hai" style="gap:9px">${[['chat-thu', 'thuNghiem', 'Chat thử với bot'], ['kien-thuc', 'sach', 'Kết nối Obsidian'], ['nhom', 'nhom', 'Phân quyền nhóm'], ['tu-dong', 'gio', 'Hẹn giờ gửi tin'], ['ai', 'ai', 'Đổi nguồn AI'], ['bot', 'bot', 'Sửa nhiệm vụ, tính cách']].map((x) => `<a class="nut" style="justify-content:flex-start;white-space:normal" href="#/${x[0]}">${i(x[1])}${x[2]}</a>`).join('')}</div>`)}
       ${the('c7', 'm-tim', 'ai', 'Bot vừa trả lời', d.luot.map(dongLuot).join('') || trong('ai', 'Chưa có lượt nào. Vào Chat thử để hỏi bot câu đầu tiên.'))}
       ${the('c5', 'm-xanh', 'so', 'Sự kiện gần đây', d.suKien.map(dongSuKien).join('') || trong('so', 'Chưa có sự kiện nào.'), '<a class="nut be" href="#/nhat-ky">Xem hết</a>')}
     </div>`;
@@ -220,12 +220,14 @@ const TRANG = {
 
   async bot(g) {
     const b = chung.cauHinh.bot;
-    g.innerHTML = `${tieu('Bot', 'Bot là ai, nói năng thế nào và khi nào được lên tiếng.')}
+    g.innerHTML = `${tieu('Bot', 'Đặt tên, giao nhiệm vụ, chọn tính cách và quyết định khi nào bot được lên tiếng.')}
       ${b.bat ? canh('m-la', 'duoc', 'Bot đang trả lời theo các lựa chọn bên dưới.') : canh('m-vang', 'canh', 'Bot đang chỉ nghe và ghi. Nên chat thử cho ổn rồi mới bật công tắc ở góc trên.')}
       <form class="luoi" id="f">
-        ${the('c7', 'm-cam', 'bot', 'Tính cách', `
+        ${the('c7', 'm-cam', 'bot', 'Hồ sơ của bot', `
           <label class="o"><span>Tên bot</span><input name="ten" value="${e(b.ten)}" maxlength="60" required></label>
-          <label class="o"><span>Bot là ai, xưng hô thế nào</span><textarea name="tinhCach" rows="6">${e(b.tinhCach)}</textarea><small>Viết như dặn một nhân viên mới. Ví dụ: xưng "em", gọi "anh/chị", không hứa giảm giá.</small></label>
+          <label class="o"><span>Nhiệm vụ</span><textarea name="nhiemVu" rows="4" placeholder="Ví dụ: Tư vấn phòng, báo giá, nhắc khách đặt cọc.">${e(b.nhiemVu)}</textarea><small>Bot được giao việc gì, gặp tình huống nào thì làm gì. Viết như dặn một nhân viên mới.</small></label>
+          <label class="o"><span>Tính cách và cách nói chuyện</span><textarea name="tinhCach" rows="4" placeholder="Ví dụ: Trẻ trung, xưng em, gọi anh/chị, trả lời tối đa ba câu.">${e(b.tinhCach)}</textarea></label>
+          <label class="o"><span>Không được làm</span><textarea name="khongLam" rows="3" placeholder="Ví dụ: Không tự giảm giá, không hứa ngày giao hàng.">${e(b.khongLam)}</textarea></label>
           <label class="o"><span>Điều bot luôn phải nhớ</span><textarea name="ghiNho" rows="5" placeholder="Ví dụ: Từ 28/12 tới 02/01 nghỉ lễ, không nhận đặt phòng.">${e(b.ghiNho)}</textarea><small>Bot đọc phần này ở mọi câu trả lời, nên chỉ ghi việc quan trọng và ngắn hạn. Kiến thức dài thì để trong Obsidian.</small></label>`)}
         ${the('c5', 'm-xanh', 'thu', 'Khi nào trả lời', `
           <label class="o"><span>Trong nhóm</span><select name="cheDoNhom">${['tag', 'nghe', 'luon'].map((k) => `<option value="${k}" ${b.cheDoNhom === k ? 'selected' : ''}>${CHE_DO[k][0]}</option>`).join('')}</select></label>
@@ -250,9 +252,9 @@ const TRANG = {
     const k = await nap('bo-nao');
     const chon = new Set(k.thuMuc);
     const ca = chon.has('*');
-    g.innerHTML = `${tieu('Kiến thức & trí nhớ', 'Bot chỉ trả lời thông tin doanh nghiệp có trong các ghi chú bạn cho đọc. Sửa trong Obsidian xong là bot dùng ngay.', `<button class="nut chinh" id="moi" ${k.cap1 ? '' : 'disabled'}>Viết ghi chú mới</button>`)}
+    g.innerHTML = `${tieu('Bộ não Obsidian', 'Bot chỉ trả lời thông tin doanh nghiệp có trong các ghi chú bạn cho đọc. Sửa trong Obsidian xong là bot dùng ngay.', `<button class="nut chinh" id="moi" ${k.cap1 ? '' : 'disabled'}>Viết ghi chú mới</button>`)}
       <div class="luoi">
-        ${the('c7', 'm-tim', 'sach', 'Kho Obsidian', `
+        ${the('c7', 'm-tim', 'sach', 'Kết nối kho Obsidian', `
           ${chung.kho.laMau ? canh('m-vang', 'tin', 'Đang dùng kho mẫu của một homestay không có thật. Đổi sang kho của bạn trước khi cho bot trả lời khách.') : ''}
           <form id="doi-kho" class="hang"><input class="gian" name="duongDan" value="${e(k.duongDan)}" aria-label="Đường dẫn kho Obsidian"><button class="nut">Dùng kho này</button></form>
           ${k.trenMay.length ? `<p class="mo nho" style="margin:12px 0 7px">Kho Obsidian tìm thấy trên máy này:</p><div class="hang">${k.trenMay.map((p) => `<button class="nut be" data-kho="${e(p)}" title="${e(p)}">${e(p.split(/[\\/]/).pop())}</button>`).join('')}</div>` : ''}

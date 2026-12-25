@@ -11,6 +11,8 @@ AI chạy bằng tài khoản ChatGPT hoặc Claude bạn đang có, không bắ
 
 ![Hộp thư](anh/hop-thu.jpg)
 
+![Trang Bot: tên, nhiệm vụ, tính cách](anh/bot.jpg)
+
 *Tên và tin nhắn trong ảnh là dữ liệu mẫu.*
 
 ## Cần chuẩn bị
@@ -33,8 +35,8 @@ Giữ cửa sổ dòng lệnh mở trong lúc dùng. Đóng cửa sổ là bot d
 
 1. **Trang AI:** bấm Cài đặt nếu máy chưa có, rồi bấm Đăng nhập. Xong thì bấm Kiểm tra lại và chọn "Dùng cái này".
 2. **Trang Chat thử:** hỏi một câu có trong kho mẫu, ví dụ "phòng đôi cuối tuần bao nhiêu?", rồi một câu không có, ví dụ "có cho mang chó không?".
-3. **Trang Kiến thức & trí nhớ:** chọn kho Obsidian của bạn, rồi tick những thư mục bot được đọc.
-4. **Trang Bot:** đặt tên, cách xưng hô và điều bot phải nhớ.
+3. **Trang Bộ não Obsidian:** chọn kho Obsidian của bạn, rồi tick những thư mục bot được đọc.
+4. **Trang Bot:** đặt tên, nhiệm vụ, tính cách và việc không được làm.
 5. **Trang Kết nối Zalo:** bấm Lấy mã QR, dùng điện thoại có số phụ quét.
 6. Bật công tắc **Bot đang trả lời** ở góc trên bên phải. Khi tắt, bot vẫn nghe và ghi.
 
@@ -42,18 +44,23 @@ Mặc định, trong nhóm bot chỉ trả lời khi được tag hoặc khi có
 
 ## Nối kho Obsidian
 
-Vào trang **Kiến thức & trí nhớ**. Bot tự tìm các kho Obsidian đã mở trên máy, bạn bấm vào tên kho là xong. Không thấy thì dán đường dẫn thư mục kho.
+Vào trang **Bộ não Obsidian**. Bot tự tìm các kho Obsidian đã mở trên máy, bạn bấm vào tên kho là xong. Không thấy thì dán đường dẫn thư mục kho.
 
 - Tick thư mục nào thì bot chỉ đọc thư mục đó.
 - Sửa ghi chú trong Obsidian là bot dùng nội dung mới ngay, không phải nạp lại.
 - Dùng ô **Thử tìm** để xem một câu hỏi sẽ ra ghi chú nào.
 - Hội thoại Zalo được ghi ngược vào kho, trong thư mục `Hoi thoai Zalo`.
 
-## Đặt tính cách và cách nói chuyện
+## Đặt tên, nhiệm vụ và tính cách
 
-Vào trang **Bot**, viết như đang dặn một nhân viên mới, rồi bấm Lưu. Ví dụ:
+Vào trang **Bot**, viết như đang dặn một nhân viên mới, rồi bấm Lưu.
 
-> Em tên Mây, trẻ trung, hài nhẹ. Xưng "Mây", gọi người nhắn là "sếp". Trả lời tối đa ba câu, luôn kết bằng một câu hỏi. Không hứa giảm giá.
+| Ô | Ví dụ |
+|---|---|
+| Tên bot | Mây |
+| Nhiệm vụ | Tư vấn phòng và báo giá. Khách muốn đặt thì hỏi ngày đến, số người, rồi báo lễ tân. |
+| Tính cách và cách nói chuyện | Trẻ trung, hài nhẹ. Xưng "Mây", gọi người nhắn là "sếp". Tối đa ba câu, luôn kết bằng một câu hỏi. |
+| Không được làm | Không tự giảm giá, không hứa còn phòng. |
 
 Ô **Điều bot luôn phải nhớ** dành cho việc quan trọng, ngắn hạn, như lịch nghỉ lễ. Đổi xong thì qua trang **Chat thử** nói vài câu, ưng rồi mới bật công tắc.
 

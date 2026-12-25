@@ -119,7 +119,9 @@ export function dungLoiNhac({ cuoc, hoi, viec = '', lichSu, taiLieu, nguoi = [] 
   const d = new Date();
   return [
     `Bạn là "${b.ten}", đang trò chuyện trên Zalo, ${cuoc.loai === 'nhom' ? `trong nhóm "${cuoc.ten}"` : 'trong cuộc nhắn riêng'}. Bây giờ là ${gioMay(d)} ngày ${ngayMay(d)}.`,
-    `TÍNH CÁCH VÀ CÁCH XƯNG HÔ:\n${b.tinhCach}`,
+    b.nhiemVu.trim() && `NHIỆM VỤ CỦA BẠN:\n${b.nhiemVu}`,
+    b.tinhCach.trim() && `TÍNH CÁCH VÀ CÁCH NÓI CHUYỆN:\n${b.tinhCach}`,
+    b.khongLam.trim() && `KHÔNG ĐƯỢC LÀM:\n${b.khongLam}`,
     b.ghiNho.trim() && `ĐIỀU CHỦ DẶN PHẢI NHỚ:\n${b.ghiNho}`,
     `QUY TẮC:
 - Thông tin về doanh nghiệp (giá, chính sách, sản phẩm, lịch, địa chỉ, cam kết) chỉ được lấy từ phần tai_lieu hoặc điều chủ dặn. Không có thì nói thẳng là chưa có thông tin này và sẽ báo người phụ trách; không đoán.

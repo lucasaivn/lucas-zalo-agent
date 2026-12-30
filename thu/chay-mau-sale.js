@@ -4,9 +4,11 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const cong = Number(process.env.PORT) || 3897;
+const thamSo = process.argv.slice(2);
+const cong = Number(thamSo.find((x) => x.startsWith('--cong='))?.slice(7)) || Number(process.env.PORT) || 3897;
 const diaChi = `http://localhost:${cong}/#/bang`;
 function moTrinhDuyet() {
+  if (thamSo.includes('--khong-mo')) return;
   if (process.env.KHONG_MO) return;
   if (process.platform === 'win32') spawn(`start "" "${diaChi}"`, { shell: true, windowsHide: true });
   else spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [diaChi]).on('error', () => {});
@@ -31,7 +33,8 @@ process.env.BOT_CHO_PHAN_TICH ??= '9000';
 process.env.BOT_NHIP_GUI ??= '1000';
 
 const { luuCauHinh } = await import('../src/cau-hinh.js');
-const { chay, coCuoc, ghiTin, lay, suKien } = await import('../src/so-tin.js');
+const { chay, coCuoc, db, ghiTin, lay, suKien } = await import('../src/so-tin.js');
+db.exec('PRAGMA synchronous=OFF'); // dữ liệu mẫu bỏ đi được, không cần chờ ổ đĩa ghi chắc từng dòng
 const { datGuiGiaLap } = await import('../src/gui.js');
 const { luuSanPham, luuBaoGia } = await import('../src/ban-hang.js');
 const { ghiKhach, themKhach } = await import('../src/crm.js');

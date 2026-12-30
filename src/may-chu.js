@@ -17,6 +17,7 @@ import { htmlBaoHanh, pdfBaoHanh } from './don-hang.js';
 import { hangDuyet } from './duyet.js';
 import { htmlBaoGia, layBaoGia, pdfBaoGia } from './ban-hang.js';
 import { luuTep } from './chien-dich.js';
+import { moMau } from './mo-mau.js';
 import { bangSale, khachCuaCuoc } from './crm.js';
 import { dangXuat, dongBoNhom, noiLai, quetQR, trangThaiZalo } from './zalo.js';
 
@@ -42,6 +43,7 @@ const API = {
       chuaDoc: lay("SELECT COALESCE(SUM(chuaDoc),0) n FROM cuoc WHERE id<>'web'").n, duLieu: DU_LIEU, mau: LA_MAU, canCham: bangSale().viec.length, canDuyet: hangDuyet().length, soKhach: lay('SELECT COUNT(*) n FROM khach').n,
     };
   },
+  'POST /api/mo-mau': () => { if (LA_MAU) throw loi400('Bạn đang ở cửa hàng mẫu rồi.'); return moMau(); },
   'GET /api/tong-quan': (q) => {
     const ngay = soTrong(q.get('ngay') || 7, 1, 90);
     const tu = dauNgay() - (ngay - 1) * 86400000;

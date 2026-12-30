@@ -1,3 +1,4 @@
+import { themCotKhach } from './cot-khach.js';
 import { themDonBaoCao } from './don-bao-cao.js';
 import { themTrangChu } from './trang-chu.js';
 
@@ -379,6 +380,7 @@ export function themBanHang({ $, $$, e, so, i, goi, bao, lam, hop, nap, ve, napC
     $('#ftk').onsubmit = (ev) => { ev.preventDefault(); luu(ev.submitter, { congTy: DM(ev.target) }); };
     $('#fgui').onsubmit = (ev) => { ev.preventDefault(); luu(ev.submitter, { gui: DM(ev.target) }); };
   };
+  return { cotKhach: themCotKhach({ $, $$, e, i, goi, lam, luc, ngay, chung, tien, tienGon, NHIET, DISC, nhanNhiet, vongDiem, nhanCho, hanChu, lamAI, chuaAI, nutAI, suaKhach, moBaoGia: (...x) => moBaoGia(...x), hopLyDo: phu.hopLyDo }) };
 }
 /** Trang nào cần vẽ lại khi có tin báo loại này. */
 export const VE_LAI = { duyet: ['duyet', 'tin'], 'don-hang': ['don-hang', 'bao-gia'], 'bao-cao': ['bao-cao'], bang: ['tin', 'khach', 'bao-gia', 'don-hang', 'duyet'], hop: ['hop'], khach: ['tin', 'khach', 'bao-gia', 'don-hang'], 'bao-gia': ['bao-gia'], kho: ['kho', 'bao-gia'], 'gui-tin': ['chien-dich'], 'doi-tac': ['doi-tac', 'tin'] };

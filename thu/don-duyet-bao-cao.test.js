@@ -340,3 +340,17 @@ test('API: số tài khoản sai thì không lưu; trang lạ không gửi QR đ
   assert.ok(kq.bang.every((h) => h.length === kq.bang.length));
   assert.equal(gui.length, 0);
 });
+
+test('bot thật còn trống thì mở được cửa hàng mẫu, bấm nhiều lần vẫn một bản', async () => {
+  const http = await import('node:http');
+  let lan = 0;
+  const gia = http.createServer((_, res) => { lan += 1; res.end(JSON.stringify({ mau: true })); });
+  await new Promise((r) => gia.listen(0, '127.0.0.1', r));
+  const { port } = gia.address();
+  const { moMau } = await import('../src/mo-mau.js');
+  const kq = await Promise.all([moMau(port), moMau(port), moMau(port)]);
+  gia.closeAllConnections();
+  gia.close();
+  assert.deepEqual(kq.map((k) => k.cong), [port, port, port]);
+  assert.equal(lan, 1);
+});

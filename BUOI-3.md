@@ -8,11 +8,14 @@ Bài này dùng một cửa hàng quạt trần mẫu. Khách, đối tác, số
 
 1. Bấm đúp **`chay-mau-ban-hang.bat`**. Mac, Linux: gõ `npm install` rồi `npm run demo:sale`. Cửa hàng mẫu có sẵn hơn 130 khách và gần ba tháng trao đổi; tên, số điện thoại, tin nhắn đều do máy ghép, không phải người thật.
 2. Trang mẫu: http://localhost:3897/#/bang
+   Mở nhầm bot thật (cổng 3899) thì trang sẽ trống. Bấm nút **Xem dữ liệu mẫu** ở đó để sang trang mẫu.
 3. Vào **Cấu hình**, thẻ **AI**, chọn ChatGPT hoặc Claude và đăng nhập. Chưa đăng nhập thì vẫn xem được, nhưng agent chưa đọc và chưa viết được.
 
 Ở chế độ mẫu, không tin nào ra Zalo thật. Đóng cửa sổ rồi mở lại là về dữ liệu ban đầu.
 
 ## Agent làm được gì cho sale
+
+Mở một cuộc trong **Hộp thư**, cột bên phải là hồ sơ khách: giai đoạn, nóng lạnh, nhãn, điểm, đang trao đổi tới đâu, nên nhắn gì, hẹn lại ngày nào. Sửa ngay tại đó, không phải rời cuộc chat.
 
 | Việc sale hay mất thời gian | Agent làm | Bạn làm |
 |---|---|---|

@@ -73,7 +73,7 @@ export function themNhieu(bay = Date.now()) {
     const KE = [
       ...Array.from({ length: 34 }, (_, i) => ['mua', i < 9 ? i % 5 : i < 20 ? tu(5, 27) : tu(30, 58)]), ...Array.from({ length: 18 }, (_, i) => ['mat', i < 11 ? tu(3, 28) : tu(31, 57)]),
       ...Array.from({ length: 10 }, () => ['moi', tu(0, 1)]), ...Array.from({ length: 13 }, () => ['tim-hieu', tu(0, 9)]), ...Array.from({ length: 12 }, () => ['bao-gia', tu(0, 12)]), ...Array.from({ length: 11 }, () => ['can-nhac', tu(1, 16)]),
-      ...Array.from({ length: 8 }, () => ['cho', 0]), ...Array.from({ length: 14 }, () => ['cu', tu(60, 88)]),
+      ...Array.from({ length: 8 }, () => ['cho', tu(1, 3)]), ...Array.from({ length: 14 }, () => ['cu', tu(60, 88)]),
     ];
     for (const [n, [loai, truoc]] of KE.entries()) {
       const { ten, nu } = nguoi();
@@ -165,6 +165,12 @@ export function themNhieu(bay = Date.now()) {
       const c = Number(chay("INSERT INTO chienDich(ten,mau,trang,taoLuc,xongLuc) VALUES(?,?,'xong',?,?)", ten, JSON.stringify({ chung: chu({ ten: '{ten}', gioiTinh: '' }), nam: '', nu: '' }), t, t + ds.length * 80000).lastInsertRowid);
       ds.forEach((k, i) => { const l = t + i * 80000; chay("INSERT INTO chienDichTin(chienDich,khach,chu,trang,luc) VALUES(?,?,?,'da-gui',?)", c, k.so, chu(k), l); tin(k.cuoc, k.ten, 'bot', chu(k), l, 'hang-loat'); });
     }
+    // Tin được ghép không theo thứ tự thời gian, nên xếp lại số thứ tự cho khớp với giờ nhắn.
+    const theoSo = db.prepare("SELECT so FROM tin WHERE cuoc LIKE 'n%' ORDER BY so").all().map((x) => x.so);
+    const theoGio = db.prepare("SELECT so FROM tin WHERE cuoc LIKE 'n%' ORDER BY luc, so").all().map((x) => x.so);
+    const doiSo = db.prepare('UPDATE tin SET so=? WHERE so=?');
+    theoGio.forEach((cu, n) => doiSo.run(-theoSo[n], cu));
+    db.exec('UPDATE tin SET so=-so WHERE so<0');
     chay("UPDATE khach SET denTin=(SELECT MAX(so) FROM tin WHERE tin.cuoc=khach.cuoc) WHERE cuoc LIKE 'n%'");
 
     /* câu AI soạn: càng về sau càng ít phải sửa */

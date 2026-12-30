@@ -96,13 +96,18 @@ function veKhung() {
   }
   $('#dau h1').textContent = nhom[0];
   $('#dau .the-trang').innerHTML = nhom[2].map(([id, ten]) => `<a href="#/${id}" ${id === t ? 'aria-current="page"' : ''}>${ten}${dem[id] ? `<b>${dem[id]}</b>` : ''}</a>`).join('');
-  $('#tt-dau').innerHTML = `<a class="nhan ${z[1]} an-nho" href="#/zalo" style="text-decoration:none">${z[0]}</a>
+  $('#tt-dau').innerHTML = `${!chung.mau && !chung.soKhach ? '<button class="nut chinh an-nho" data-mo-mau>Xem dữ liệu mẫu</button>' : ''}<a class="nhan ${z[1]} an-nho" href="#/zalo" style="text-decoration:none">${z[0]}</a>
     <button class="cong" role="switch" aria-checked="${chung.cauHinh.bot.bat}" id="cong-tong"><i></i>${chung.cauHinh.bot.bat ? 'Bot trả lời' : 'Bot chỉ nghe'}</button>
     <button class="nut vuong" id="doi-mau" aria-label="Đổi nền sáng, tối" title="Đổi nền sáng, tối">${i('trang')}</button>`;
   $('#cong-tong').onclick = (ev) => lam(ev.currentTarget, async () => { await goi('bot', { bat: !chung.cauHinh.bot.bat }); await napChung(); if (['tong-quan', 'bot'].includes(dangO())) await ve(); });
   $('#doi-mau').onclick = async () => { const g = docGiaoDien(); apGiaoDien({ bo: g.bo === 'sang' ? 'tim' : 'sang', mau: '' }); if (dangO() === 'giao-dien') await ve(); };
 }
 function moBen(mo) { $('#ben').classList.toggle('mo-ra', mo); $('#phu-ben').hidden = !mo; }
+// Bot mới thì sổ khách trống: một nút là sang cửa hàng mẫu đủ dữ liệu.
+document.addEventListener('click', (ev) => {
+  const n = ev.target.closest?.('[data-mo-mau]');
+  if (n) lam(n, async () => { const cu = n.textContent; n.textContent = 'Đang mở, chờ chút...'; try { const { cong } = await goi('mo-mau', {}); location.href = `http://${location.hostname}:${cong}/#/bang`; } finally { n.textContent = cu; } });
+});
 async function napChung() { chung = await goi('chung'); veKhung(); }
 
 function hop(html, khiMo) {
@@ -468,15 +473,32 @@ async function moCuoc(id) {
 }
 function veTT(c, d) {
   const nghi = c.nghiDen > Date.now();
-  $('#tt').innerHTML = `<button class="nut be nut-tt" id="dong-tt">Đóng</button><div style="text-align:center;display:grid;justify-items:center;gap:7px">${anh(c)}<b>${e(tenCuoc(c))}</b><span class="mo nho">${c.loai === 'nhom' ? `Nhóm${c.soNguoi ? `, ${so(c.soNguoi)} người` : ''}` : 'Nhắn riêng'}</span></div>
-    <a class="nut" style="width:100%;margin-top:14px" href="#/ho-so/${encodeURIComponent(c.id)}">${i('nhom')}Bot hiểu gì về cuộc này</a>
-    ${d.khach ? `<a class="nut la" style="width:100%;margin-top:8px" href="#/khach/${d.khach}">${i('nguoi')}Hồ sơ khách hàng</a>` : d.doiTac ? `<a class="nut la" style="width:100%;margin-top:8px" href="#/doi-tac/${d.doiTac}">${i('nguoi')}Hồ sơ đối tác</a>` : `<button class="nut" id="vao-so" style="width:100%;margin-top:8px">${i('nguoi')}Đưa vào sổ khách</button>`}
-    <h3>Bot trong cuộc này</h3>${chonCheDo(c, 'id="cd"')}
+  const cot = $('#tt');
+  const cungCuoc = cot.dataset.id === String(c.id);
+  // Đang gõ hoặc đang chọn trong cột này thì để yên, khỏi mất chữ.
+  if (cungCuoc && cot.contains(document.activeElement) && document.activeElement.matches('input,select,textarea')) return;
+  const khachCu = cungCuoc ? $('#cot-k') : null;
+  const moBot = cungCuoc ? $('#tt-bot')?.open : null;
+  const cuon = cungCuoc ? cot.scrollTop : 0;
+  cot.dataset.id = c.id;
+  const chuaVaoSo = !d.khach && !d.doiTac && c.loai !== 'nhom';
+  cot.innerHTML = `<button class="nut be nut-tt" id="dong-tt">Đóng</button><div style="text-align:center;display:grid;justify-items:center;gap:7px">${anh(c)}<b>${e(tenCuoc(c))}</b><span class="mo nho">${c.loai === 'nhom' ? `Nhóm${c.soNguoi ? `, ${so(c.soNguoi)} người` : ''}` : d.doiTac ? 'Đối tác' : 'Nhắn riêng'}</span></div>
+    ${d.khach ? `<div id="cot-k" data-so="${d.khach}"><p class="mo" style="text-align:center;margin-top:12px">Đang mở hồ sơ...</p></div>` : ''}
+    ${d.doiTac ? `<a class="nut la" style="width:100%;margin-top:14px" href="#/doi-tac/${d.doiTac}">${i('nguoi')}Hồ sơ đối tác</a>` : ''}
+    ${chuaVaoSo ? `<h3>Người này là ai?</h3><p class="mo nho">Đưa vào sổ để phân loại, chấm điểm và nhắc chăm sóc.</p><div class="ck-hai" style="margin-top:8px"><button class="nut chinh" id="vao-so">Là khách</button><button class="nut" id="vao-dt">Là đối tác</button></div>` : ''}
+    <details id="tt-bot" ${(moBot ?? !d.khach) ? 'open' : ''}><summary>Bot trong cuộc này</summary>${chonCheDo(c, 'id="cd"')}
     <button class="nut" id="nghi" style="width:100%;margin-top:9px">${nghi ? 'Cho bot làm việc lại' : 'Cho bot nghỉ 1 giờ'}</button>
-    ${d.lienHe ? `<h3>Ghi chú về người này</h3><p class="${d.lienHe.ghiChu ? '' : 'mo'}" style="white-space:pre-wrap">${e(d.lienHe.ghiChu || 'Chưa có.')}</p><button class="nut be" id="sua-lh" style="margin-top:8px">Sửa ghi chú</button>` : ''}
-    <h3>Bot vừa soạn</h3>${d.luot.map((l) => `<div class="dong"><div class="giua nho"><div class="hai-dong">${e(l.hoi)}</div><div class="${l.loi ? '' : 'mo'}">${l.loi ? `Lỗi: ${e(l.loi)}` : nguonCua(l)}</div></div></div>`).join('') || '<p class="mo">Chưa có lượt nào.</p>'}`;
-  const doi = (n, than, chu) => lam(n, async () => { await goi('cuoc', { id: c.id, ...than }); await capNhatThu(c.id); }, chu);
-  if ($('#vao-so')) $('#vao-so').onclick = (ev) => lam(ev.currentTarget, async () => { const kq = await goi('khach', { ten: tenCuoc(c), cuoc: c.id, nguon: 'Nhắn Zalo' }); location.hash = `#/khach/${kq.so}`; }, 'Đã đưa vào sổ khách.');
+    <a class="nut" style="width:100%;margin-top:9px" href="#/ho-so/${encodeURIComponent(c.id)}">${i('nhom')}Bot hiểu gì về cuộc này</a>
+    ${d.lienHe ? `<h3>Dặn bot về người này</h3><p class="${d.lienHe.ghiChu ? '' : 'mo'}" style="white-space:pre-wrap">${e(d.lienHe.ghiChu || 'Chưa có.')}</p><button class="nut be" id="sua-lh" style="margin-top:8px">Sửa</button>` : ''}
+    <h3>Bot vừa soạn</h3>${d.luot.map((l) => `<div class="dong"><div class="giua nho"><div class="hai-dong">${e(l.hoi)}</div><div class="${l.loi ? '' : 'mo'}">${l.loi ? `Lỗi: ${e(l.loi)}` : nguonCua(l)}</div></div></div>`).join('') || '<p class="mo">Chưa có lượt nào.</p>'}</details>`;
+  if (khachCu?.dataset.so === String(d.khach)) $('#cot-k').replaceWith(khachCu); // giữ phần đang xem, rồi cập nhật tại chỗ
+  cot.scrollTop = cuon;
+  if (d.khach) cotKhach.ve(d.khach);
+  const doi = (n, than, chu) => lam(n, async () => { await goi('cuoc', { id: c.id, ...than }); n.blur(); await capNhatThu(c.id); }, chu);
+  if (chuaVaoSo) {
+    $('#vao-so').onclick = (ev) => lam(ev.currentTarget, async () => { await goi('khach', { ten: tenCuoc(c), cuoc: c.id, nguon: 'Nhắn Zalo' }); await capNhatThu(c.id); }, 'Đã đưa vào sổ khách. Agent sẽ đọc cuộc này.');
+    $('#vao-dt').onclick = (ev) => lam(ev.currentTarget, async () => { await goi('doi-tac', { ten: tenCuoc(c), cuoc: c.id }); await capNhatThu(c.id); }, 'Đã đưa vào danh sách đối tác.');
+  }
   $('#dong-tt').onclick = () => $('.thu').classList.remove('mo-tt');
   $('#cd').onchange = (ev) => doi(ev.target, { cheDo: ev.target.value || null }, 'Đã đổi cách trả lời.');
   $('#nghi').onclick = (ev) => doi(ev.currentTarget, { nghi: nghi ? 0 : 60 });
@@ -510,7 +532,7 @@ function soanGhiChu(d, k) {
   });
 }
 
-themBanHang({ $, $$, e, so, i, goi, bao, lam, hop, nap, ve: () => ve(), napChung, chung: () => chung, TRANG, HINH, tieu, the, canh, trong, anh, luc, ngay, gio, cacBong, phimGui, thamSo });
+const { cotKhach } = themBanHang({ $, $$, e, so, i, goi, bao, lam, hop, nap, ve: () => ve(), napChung, chung: () => chung, TRANG, HINH, tieu, the, canh, trong, anh, luc, ngay, gio, cacBong, phimGui, thamSo });
 
 /* ---- khởi động ---- */
 async function ve() {
@@ -533,6 +555,7 @@ async function ve() {
 let henVe = null;
 function khiCoTin(m) {
   if (m.loai === 'tin' && dangO() === 'hop-thu') capNhatThu(m.cuoc).catch(() => {});
+  if (['khach', 'bao-gia', 'don-hang'].includes(m.loai) && dangO() === 'hop-thu' && $('#cot-k') && (!m.khach || $('#cot-k').dataset.so === String(m.khach))) cotKhach.ve(Number($('#cot-k').dataset.so));
   clearTimeout(henVe);
   henVe = setTimeout(async () => {
     try {

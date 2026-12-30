@@ -1,8 +1,8 @@
 # Bot Zalo có bộ não Obsidian
 
-**Bản số 2** (25/12/2026): thêm hiểu nhóm, đọc file, nhắc việc trong chat và hỏi lại chủ. Đang dùng bản số 1 thì xem mục [Nâng cấp từ bản cũ](#nâng-cấp-từ-bản-cũ).
+**Bản số 3** (30/12/2026): thêm sổ khách hàng và agent giúp sale, giao diện mới. Đang dùng bản cũ thì xem mục [Nâng cấp từ bản cũ](#nâng-cấp-từ-bản-cũ).
 
-Con bot chạy ngay trên máy bạn, dùng một số Zalo phụ. Nó làm năm việc:
+Con bot chạy ngay trên máy bạn, dùng một số Zalo phụ. Nó làm sáu việc:
 
 1. **Trả lời từ bộ não số.** Có người hỏi, bot tra ghi chú trong kho Obsidian của bạn rồi soạn câu trả lời. Không có trong ghi chú thì bot nói chưa có thông tin.
 2. **Lưu mọi cuộc trò chuyện.** Tin trong nhóm và tin nhắn riêng đều được ghi lại, kể cả khi bot không trả lời. Mỗi nhóm một thư mục, mỗi ngày một file, mở được bằng Obsidian.
@@ -10,9 +10,13 @@ Con bot chạy ngay trên máy bạn, dùng một số Zalo phụ. Nó làm năm
 4. **Đọc file thả vào nhóm.** Word, PDF, PowerPoint, Excel. Thả file hướng dẫn vào rồi tag bot nhờ chỉ từng bước, ai làm gì, nộp gì, lúc nào.
 5. **Nhắc việc và báo lại.** Nói "8 giờ sáng mai nhắc Lan nộp báo cáo", tới giờ bot tag đúng Lan. Câu nào chưa có thông tin thì bot chuyển cho bạn, bạn trả lời xong bot gửi lại đúng người hỏi.
 
+6. **Giúp sale chăm khách.** Sổ khách nối với từng cuộc Zalo, chấm điểm cơ hội, nhắc đúng hẹn, soạn báo giá, chúc ngày lễ. Xem mục [Bán hàng](#bán-hàng).
+
 AI chạy bằng tài khoản ChatGPT hoặc Claude bạn đang có, không bắt buộc mua khóa API.
 
 ![Trang tổng quan](anh/tong-quan.jpg)
+
+![Hồ sơ một khách: đang trao đổi tới đâu, điểm cơ hội, nên nhắn gì tiếp](anh/khach-hang.jpg)
 
 ![Hộp thư](anh/hop-thu.jpg)
 
@@ -91,9 +95,37 @@ Chủ bot nhắn riêng thì hỏi được chuyện của mọi nhóm bot đư�
 
 **Những điều bot chưa làm được:** đọc chữ trong ảnh, nghe tin thoại, xem video. File PDF chụp ảnh cũng không đọc được. Máy tắt đúng lúc tới giờ nhắc thì bot báo cho chủ là đã lỡ, không gửi bù.
 
+## Bán hàng
+
+Muốn xem trước thì bấm đúp `chay-mau-ban-hang.bat`: một cửa hàng quạt trần mẫu, đóng vai khách được, không tin nào ra Zalo thật. Các bước làm thử nằm trong [BUOI-3.md](BUOI-3.md).
+
+**Lưu ý:** phần bán hàng mới được thử trên cửa hàng mẫu. Gửi ảnh, PDF và gửi theo nhóm chưa được thử trên Zalo thật, nên hãy gửi thử cho chính bạn trước khi gửi cho khách.
+
+| Trang | Để làm gì |
+|---|---|
+| Trang chủ | Khách cần xử lý, lượt khách nhắn, tốc độ trả lời, tiền theo ngày, tuần, tháng. Bấm vào số là mở bảng xử lý nhanh |
+| Họp sale | Agent viết biên bản cuối ngày và đề xuất việc. Bạn tick việc nào thì việc đó mới được giao |
+| Duyệt nhanh | Agent soạn sẵn tin cho khách đang chờ, tới hẹn, tới hạn bảo dưỡng. Bạn đọc, sửa rồi gửi từng tin |
+| Khách hàng | Mỗi khách nối với một cuộc Zalo. Agent tự cập nhật đang trao đổi tới đâu, giai đoạn, nóng ấm lạnh, điểm, cách nói chuyện |
+| Báo giá, Kho hàng | AI chọn hàng theo lời khách, máy lấy giá từ kho và tính tiền, bạn duyệt rồi gửi kèm PDF |
+| Đơn hàng | Từ lúc chốt: cọc, mã QR chuyển khoản đúng số tiền, giao, lắp, phiếu bảo hành, nhắc bảo dưỡng |
+| Báo cáo | Vì sao khách không mua (kèm lời khách), khách hay hỏi gì, trả lời nhanh hay chậm, khách nào đang nguội |
+| Gửi tin theo nhóm | Một nội dung, mỗi khách nhận một bản đúng tên, xưng hô, nam nữ. Kèm được ảnh, tệp |
+| Tự chúc ngày lễ | Bật công tắc từng dịp. Chọn tự gửi luôn hoặc soạn sẵn chờ duyệt |
+| Đối tác | Rút giá nhà cung cấp từ chat và so các bên |
+| Luồng bán hàng | Các giai đoạn, số ngày nhắc, việc cần làm theo công ty bạn |
+| Giao diện | Bốn bộ màu, màu nhấn riêng, cỡ chữ |
+
+- Trao đổi ngoài Zalo (gọi điện, gặp mặt) thì ghi vào hồ sơ khách, agent đọc cả phần đó.
+- Mã QR được tạo ngay trên máy theo chuẩn VietQR, không gửi số tài khoản cho dịch vụ nào. Bot không biết tiền đã về hay chưa, bạn phải tự xác nhận.
+- PDF được tạo bằng Edge hoặc Chrome có sẵn trên máy. Không có thì bot gửi báo giá dạng tin nhắn.
+- Tin gửi theo nhóm và lời chúc chỉ tới người **đã từng nhắn cho bạn**, cách nhau 45 tới 120 giây, tối đa 50 tin mỗi ngày. Các mức này giảm nguy cơ chứ không loại hẳn việc Zalo khóa số.
+- Máy tắt suốt ngày lễ thì lời chúc hôm đó không được gửi.
+- Mỗi lần agent đọc lại một khách là một lượt AI.
+
 ## Lưu ý trước khi dùng
 
-- **Zalo có thể khóa tài khoản.** Bot nối qua [zca-js](https://github.com/RFS-ADRENO/zca-js), một thư viện không phải của Zalo. Hãy dùng số phụ, không nhắn hàng loạt, không kết bạn dồn dập.
+- **Zalo có thể khóa tài khoản.** Bot nối qua [zca-js](https://github.com/RFS-ADRENO/zca-js), một thư viện không phải của Zalo. Hãy dùng số phụ, gửi tin theo nhóm ở mức chậm, không kết bạn dồn dập.
 - **Không mở Zalo Web bằng số đó khi bot đang chạy**, vì bot sẽ bị ngắt.
 - **Tắt máy là bot nghỉ.** Tin đến lúc đó có thể không được ghi.
 - **Ai nhắn cho bot cũng có thể hỏi ra nội dung trong thư mục bạn đã tick.** Đừng tick thư mục có lương, mật khẩu, thông tin riêng của khách.
@@ -107,7 +139,7 @@ Chủ bot nhắn riêng thì hỏi được chuyện của mọi nhóm bot đư�
 
 | Thứ | Chỗ lưu |
 |---|---|
-| Tin nhắn, liên hệ, hồ sơ, chữ trong file, lịch hẹn | `data/so-tin.db` |
+| Tin nhắn, liên hệ, hồ sơ, chữ trong file, lịch hẹn, sổ khách, kho, báo giá, đối tác | `data/so-tin.db` |
 | Phiên đăng nhập Zalo | `data/zalo-phien.json` |
 | Cài đặt và khóa API | `data/cau-hinh.json` |
 | Nhật ký hội thoại, hồ sơ nhóm, chữ trong file | thư mục `Hoi thoai Zalo` trong kho Obsidian |
@@ -135,6 +167,7 @@ Mở thư mục này bằng Claude Code hoặc Codex rồi nói điều bạn mu
 |---|---|
 | `npm start` | Chạy bot |
 | `npm run demo` | Xem giao diện với dữ liệu mẫu, không cần Zalo |
+| `npm run demo:sale` | Xem phần Bán hàng với cửa hàng quạt trần mẫu |
 | `npm test` | Kiểm tra lại sau khi sửa mã |
 
 ## Khi gặp trục trặc

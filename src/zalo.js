@@ -305,6 +305,39 @@ export async function guiZalo(cuoc, chu, goc = null, nhac = []) {
   return msgId ? String(msgId) : null;
 }
 
+/** Kích thước ảnh JPG, PNG đọc từ phần đầu tệp; Zalo cần để hiện đúng khung. */
+export function coAnh(b) {
+  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (b.length > 4 && b.readUInt16BE(0) === 0xffd8) {
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) { i += 1; continue; }
+      const m = b[i + 1];
+      if (m === 0xff) { i += 1; continue; }
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+      if (m === 0x01 || (m >= 0xd0 && m <= 0xd9)) i += 2; else i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+/** Gửi một ảnh hoặc tệp. Trả về mã tin. */
+export async function guiTepZalo(cuoc, { ten, data }) {
+  if (!api || tt.trang !== 'da-noi') throw new Error('Zalo chưa nối nên không gửi được.');
+  const anh = /\.(jpe?g|png)$/i.test(ten);
+  const co = anh ? coAnh(data) : null;
+  if (anh && !co) throw new Error('Ảnh này hỏng hoặc không đúng định dạng.');
+  const kq = await api.sendMessage({ msg: '', attachments: [{ data, filename: ten, metadata: { totalSize: data.length, ...co } }] }, cuoc.id, cuoc.loai === 'nhom' ? ThreadType.Group : ThreadType.User);
+  const ma = kq.attachment?.[0]?.msgId;
+  return ma ? String(ma) : null;
+}
+/** Tìm tài khoản Zalo theo số điện thoại. */
+export async function timZalo(sdt) {
+  if (!api || tt.trang !== 'da-noi') throw new Error('Zalo chưa nối nên chưa tìm được.');
+  let u;
+  try { u = await api.findUser(sdt); } catch { u = null; }
+  if (!u?.uid) throw new Error('Không thấy tài khoản Zalo với số này, hoặc người đó tắt tìm qua số điện thoại.');
+  return { id: String(u.uid), ten: u.display_name || u.zalo_name || '', anh: u.avatar || '' };
+}
+
 export async function dangGo(cuoc) {
   try { await api?.sendTypingEvent(cuoc.id, cuoc.loai === 'nhom' ? ThreadType.Group : ThreadType.User); } catch { /* không quan trọng */ }
 }

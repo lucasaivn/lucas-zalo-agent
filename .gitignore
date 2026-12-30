@@ -1,6 +1,7 @@
 node_modules/
 data/
 data-mau/
+data-mau-sale/
 *.log
 .env
 .env.*

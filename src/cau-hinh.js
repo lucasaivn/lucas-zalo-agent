@@ -27,6 +27,28 @@ export const MAC_DINH = {
     docTep: true, // đọc file Word, PDF, slide, Excel thả vào nhóm
   },
   boNao: { duongDan: path.join(GOC, 'bo-nao-mau'), thuMuc: ['*'], ghiHoiThoai: true },
+  crm: {
+    tuThem: false, // người lạ nhắn riêng thì tự đưa vào sổ khách
+    tuPhanTich: true, // có tin mới thì AI tự đọc lại và cập nhật khách
+    tuGuiBaoGia: false, // khách nhờ báo giá: tắt thì bot soạn nháp chờ người bán duyệt
+    nhacSang: true, // mỗi sáng nhắn cho chủ danh sách khách cần chăm
+    gioNhac: '08:00',
+    tuHop: false, // quên họp sale thì sau nửa đêm agent tự viết biên bản
+    soanSang: false, // mỗi sáng AI soạn sẵn tin cho khách tới hẹn, chờ người bán duyệt
+    // Luồng bán hàng: nhacSau là số ngày không ai liên hệ thì nhắc, 0 là không nhắc. loai: mo, thang, thua.
+    luong: [
+      { ma: 'moi', ten: 'Khách mới', loai: 'mo', nhacSau: 1, moTa: 'Vừa nhắn hoặc vừa được nhập, chưa rõ cần gì.', viec: 'Chào, hỏi nhu cầu: dùng ở đâu, phòng rộng bao nhiêu, cần mấy cái.' },
+      { ma: 'tim-hieu', ten: 'Đang tìm hiểu', loai: 'mo', nhacSau: 2, moTa: 'Đã nói nhu cầu, đang hỏi mẫu và thông số.', viec: 'Gợi ý 1 tới 2 mẫu hợp nhất kèm lý do, rồi mời nhận báo giá.' },
+      { ma: 'bao-gia', ten: 'Đã báo giá', loai: 'mo', nhacSau: 2, moTa: 'Đã nhận báo giá, chưa trả lời dứt khoát.', viec: 'Hỏi khách đã xem báo giá chưa, còn vướng chỗ nào.' },
+      { ma: 'can-nhac', ten: 'Đang cân nhắc', loai: 'mo', nhacSau: 3, moTa: 'Đang so sánh, hỏi giảm giá, chờ người nhà hoặc sếp quyết.', viec: 'Gỡ đúng điều khách băn khoăn, xin một mốc quyết định.' },
+      { ma: 'chot', ten: 'Đã chốt', loai: 'thang', nhacSau: 3, moTa: 'Đồng ý mua, đang giao hoặc lắp.', viec: 'Báo lịch giao, sau khi lắp thì hỏi dùng có ổn không.' },
+      { ma: 'sau-ban', ten: 'Chăm sóc sau bán', loai: 'thang', nhacSau: 90, moTa: 'Đã dùng ổn, giữ quan hệ.', viec: 'Hỏi thăm, nhắc bảo dưỡng, xin giới thiệu người quen.' },
+      { ma: 'khong-mua', ten: 'Không mua', loai: 'thua', nhacSau: 0, moTa: 'Từ chối hoặc đã mua nơi khác.', viec: 'Cảm ơn, hỏi lý do, không nhắn thêm trừ dịp lễ.' },
+    ],
+  },
+  congTy: { ten: 'Cửa hàng của bạn', sdt: '', diaChi: '', web: '', hanBaoGia: 7, dieuKhoan: '', nganHang: '', soTk: '', chuTk: '', phanCoc: 30, baoDuong: 6 }, // phanCoc: phần trăm cọc gợi ý; baoDuong: mấy tháng nhắc một lần, 0 là không nhắc
+  // Gửi tin theo nhóm: đi chậm và có trần mỗi ngày để giảm nguy cơ Zalo khóa số.
+  gui: { cachTu: 45, cachDen: 120, moiNgay: 50, tuGio: '08:00', denGio: '20:30' },
   ai: { nguon: 'codex', codexModel: '', claudeModel: 'sonnet', apiUrl: '', apiKey: '', apiModel: '' },
 };
 

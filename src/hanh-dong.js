@@ -4,6 +4,8 @@ import { luuHoiDap, ngayMay } from './bo-nao.js';
 import { capNhatHoSo, danVeCuoc, ghiNhoCuoc, layHoSo } from './ho-so.js';
 import { chay, dsach, lay, phat, suKien } from './so-tin.js';
 import { guiVaGhi, nhanChu } from './gui.js';
+import { khachXinBaoGia } from './ban-hang.js';
+import { khachCuaCuoc } from './crm.js';
 
 // Chỉ lưu câu trả lời vào bộ não khi chính lời chủ có ý đó, không chỉ dựa vào AI.
 const MUON_NHO = /nhớ|lưu|ghi lại|lần sau|từ nay|từ giờ|luôn trả lời|cứ trả lời/i;
@@ -100,6 +102,10 @@ export async function thucHien(cuoc, viec, { nguoi = [], nguoiHoi = null, thu = 
         if (!chu) throw new Error('chưa rõ cần nhớ gì');
         if (!thu) ghiNhoCuoc(cuoc.id, chu, nguoiHoi?.ten || 'không rõ');
         dong.push(`📝 Đã nhớ${nhomCuaChu ? ' (chỉ dùng khi nói riêng với anh/chị)' : ''}: ${chu}`);
+      } else if (a?.viec === 'bao_gia') {
+        const k = khachCuaCuoc(cuoc.id);
+        // Lỗi ở đây là chuyện nội bộ (sai mã, chưa có hàng): báo người bán, không viết vào tin gửi khách.
+        if (k && !thu) await khachXinBaoGia(k, a.dong).catch((e) => { suKien('loi', `Chưa soạn được báo giá cho "${k.ten}": ${e.message}`); return nhanChu(`🧾 ${k.ten} nhờ báo giá nhưng em chưa soạn được: ${e.message} Anh/chị soạn giúp em ở trang Báo giá.`); });
       } else if (a?.viec === 'hoi_chu') {
         if (thu) dong.push(`(Trên Zalo thật, câu này được chuyển cho chủ: ${mot(a.cau_hoi, 300)})`);
         else if (!nhomCuaChu) await hoiChu(cuoc, a.cau_hoi, nguoiHoi);
@@ -124,7 +130,7 @@ export async function thucHien(cuoc, viec, { nguoi = [], nguoiHoi = null, thu = 
       dong.push(`⚠️ Chưa làm được${a?.viec === 'nhac' ? ` lịch nhắc "${mot(a.noi_dung, 80)}"` : ''}: ${e.message}.`);
     }
   }
-  return dong;
+  return dong.filter(Boolean);
 }
 
 export const lichCua = (id) => dsach('SELECT * FROM hen WHERE cuoc=? AND bat=1 ORDER BY ngay, gio LIMIT 40', id);

@@ -1,7 +1,9 @@
 // Điểm khởi động: mở trang quản trị, nối lại Zalo nếu đã từng đăng nhập, bật hẹn giờ.
 import { spawn } from 'node:child_process';
+import { batBanHang } from './chien-dich.js';
 import { batHenGio } from './hen-gio.js';
 import { moMayChu } from './may-chu.js';
+import { soatKhach } from './phan-tich.js';
 import { db, lay } from './so-tin.js';
 import { duocNoi, lamQuen, nhanTin, soatHoSo } from './tro-ly.js';
 import { dongZalo, khiDuocThem, khiTinDen, noiLai } from './zalo.js';
@@ -28,7 +30,9 @@ khiTinDen(nhanTin);
 // Vừa được thêm vào nhóm: chờ Zalo sắp xếp xong rồi mới đọc và làm quen.
 khiDuocThem((id) => setTimeout(() => { if (duocNoi(lay('SELECT * FROM cuoc WHERE id=?', id))) lamQuen(id); }, 8000));
 setInterval(soatHoSo, 60000);
+setInterval(soatKhach, 30000);
 batHenGio();
+batBanHang();
 noiLai();
 moTrinhDuyet();
 

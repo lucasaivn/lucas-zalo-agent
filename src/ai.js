@@ -60,6 +60,14 @@ async function coTat() {
   return tatDuoc;
 }
 
+/** Codex in kèm nhiều dòng cảnh báo; chỉ lấy dòng lỗi thật và nói cho dễ hiểu. */
+export function loiCodex(chu) {
+  const loi = [...String(chu).matchAll(/ERROR:\s*([^\n]+)/g)].at(-1)?.[1].trim() || '';
+  if (/out of credits|usage limit|rate limit|quota/i.test(loi || chu)) return 'Tài khoản ChatGPT đang dùng đã hết lượt. Chờ tới kỳ mới, hoặc vào trang AI đổi sang tài khoản khác, Claude hay khóa API.';
+  if (/not logged in|401|unauthorized|token.*(expired|invalid)/i.test(loi || chu)) return 'Phiên đăng nhập ChatGPT đã hết hạn. Vào trang AI bấm Đăng nhập lại.';
+  return loi ? `Codex báo lỗi: ${gon(loi)}` : '';
+}
+
 async function goiCodex(loiNhac, hetGio) {
   const tep = `tra-loi-${process.pid}-${Math.random().toString(36).slice(2)}.txt`;
   const day = path.join(PHONG, tep);
@@ -70,7 +78,7 @@ async function goiCodex(loiNhac, hetGio) {
       ...(m ? ['-m', m] : []), '-o', tep, '-'], { vao: loiNhac, hetGio });
     if (kq.het) throw new Error('ChatGPT trả lời quá lâu nên đã dừng.');
     const chu = fs.existsSync(day) ? fs.readFileSync(day, 'utf8').trim() : '';
-    if (kq.ma !== 0 || !chu) throw new Error('Codex báo lỗi: ' + (gon(kq.loi) || gon(kq.ra) || `mã ${kq.ma}`));
+    if (kq.ma !== 0 || !chu) throw new Error(loiCodex(`${kq.loi}\n${kq.ra}`) || 'Codex báo lỗi: ' + (gon(kq.loi) || gon(kq.ra) || `mã ${kq.ma}`));
     return chu;
   } finally {
     fs.rmSync(day, { force: true });

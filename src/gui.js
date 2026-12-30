@@ -2,23 +2,29 @@
 import { ghiNhatKy } from './bo-nao.js';
 import { cauHinh } from './cau-hinh.js';
 import { coCuoc, ghiTin, lay, phat, suKien } from './so-tin.js';
-import { chiaTin, guiZalo } from './zalo.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chiaTin, guiTepZalo, guiZalo, trangThaiZalo } from './zalo.js';
 
 let guiRa = guiZalo;
-/** Chỉ dùng cho bài kiểm tra tự động và nhóm mẫu. */
-export const datGuiGiaLap = (f) => { guiRa = f; };
+let guiTepRa = guiTepZalo;
+let giaLap = false;
+/** Chỉ dùng cho bài kiểm tra tự động và chế độ mẫu. */
+export const datGuiGiaLap = (f, fTep = async (c, t) => f(c, `[Tệp] ${t.ten}`)) => { guiRa = f; guiTepRa = fTep; giaLap = true; };
+export const sanSangGui = () => giaLap || trangThaiZalo().trang === 'da-noi';
 
 const vuaGui = [];
 const khoaChu = (s) => s.replace(/\s+/g, ' ').trim();
 /** Zalo dội lại tin của chính bot; nhận ra để không tưởng là chủ tự nhắn. */
-export const laTinBot = (tin) => vuaGui.some((v) => v.cuoc === tin.cuoc && (v.ma === tin.maTin || (!v.ma && v.chu === khoaChu(tin.chu))));
+const dangGuiTep = new Map(); // ảnh, tệp dội về không mang chữ mình viết, nên nhận ra bằng thời điểm đang gửi
+export const laTinBot = (tin) => (tin.loai !== 'chu' && (dangGuiTep.get(tin.cuoc) || 0) > Date.now()) || vuaGui.some((v) => v.cuoc === tin.cuoc && (v.ma === tin.maTin || (!v.ma && v.chu === khoaChu(tin.chu))));
 
 export function nhatKy(cuoc, tin) {
   try { ghiNhatKy(cuoc, tin); } catch (e) { suKien('loi', `Không ghi được nhật ký vào Obsidian: ${e.message}`); }
 }
 
 /** Gửi một câu và ghi vào sổ. `tag` là danh sách {id, ten} cần nhắc tên. Trả về mã các tin đã gửi. */
-export async function guiVaGhi(cuoc, chu, { vai = 'bot', goc = null, tag = [] } = {}) {
+export async function guiVaGhi(cuoc, chu, { vai = 'bot', goc = null, tag = [], loai = 'chu' } = {}) {
   const ten = vai === 'bot' ? cauHinh().bot.ten : 'Tôi';
   let dau = '';
   const nhac = [];
@@ -41,11 +47,21 @@ export async function guiVaGhi(cuoc, chu, { vai = 'bot', goc = null, tag = [] } 
       throw e;
     }
     ma.push(dauVet.ma);
-    const tin = { cuoc: cuoc.id, maTin: dauVet.ma, nguoi: 'toi', ten, vai, chu: phan, luc: Date.now() };
+    const tin = { cuoc: cuoc.id, maTin: dauVet.ma, nguoi: 'toi', ten, vai, loai, chu: phan, luc: Date.now() };
     if (ghiTin(tin)) nhatKy(cuoc, tin);
   }
   phat('tin', { cuoc: cuoc.id });
   return ma;
+}
+
+/** Gửi một ảnh hoặc tệp từ máy, rồi ghi vào sổ. */
+export async function guiTepVaGhi(cuoc, duong, { ten = path.basename(duong), vai = 'bot', loai = 'chu' } = {}) {
+  dangGuiTep.set(cuoc.id, Date.now() + 120000);
+  let ma = null;
+  try { ma = await guiTepRa(cuoc, { ten, duong, data: fs.readFileSync(duong) }); } finally { dangGuiTep.set(cuoc.id, Date.now() + 15000); }
+  const tin = { cuoc: cuoc.id, maTin: ma, nguoi: 'toi', ten: vai === 'bot' ? cauHinh().bot.ten : 'Tôi', vai, loai, chu: `[${/\.(jpe?g|png)$/i.test(ten) ? 'Ảnh' : 'Tệp'}] ${ten}`, luc: Date.now() };
+  if (ghiTin(tin)) nhatKy(cuoc, tin);
+  phat('tin', { cuoc: cuoc.id });
 }
 
 /** Nhắn riêng cho chủ bot. Trả về mã tin, hoặc null nếu chưa chọn chủ hay chưa gửi được. */

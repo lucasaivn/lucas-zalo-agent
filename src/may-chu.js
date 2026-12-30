@@ -12,6 +12,12 @@ import { traLoiHo } from './hanh-dong.js';
 import { capNhatHoSo, danVeCuoc, layHoSo, nguoiTrong } from './ho-so.js';
 import { docLaiTep, docTaiLieu } from './tai-lieu.js';
 import { chatThu, cheDoCua, docLai } from './tro-ly.js';
+import { API_BAN_HANG, LA_MAU } from './api-ban-hang.js';
+import { htmlBaoHanh, pdfBaoHanh } from './don-hang.js';
+import { hangDuyet } from './duyet.js';
+import { htmlBaoGia, layBaoGia, pdfBaoGia } from './ban-hang.js';
+import { luuTep } from './chien-dich.js';
+import { bangSale, khachCuaCuoc } from './crm.js';
 import { dangXuat, dongBoNhom, noiLai, quetQR, trangThaiZalo } from './zalo.js';
 
 const LOAI = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -26,13 +32,14 @@ const anKhoa = () => { const c = structuredClone(cauHinh()); c.ai.coKhoa = Boole
 const dauNgay = () => new Date().setHours(0, 0, 0, 0);
 
 const API = {
+  ...API_BAN_HANG,
   'GET /api/chung': async () => {
     const kho = napKho();
     return {
       zalo: trangThaiZalo(), ai: { ...(await trangThaiAI()), ten: tenAI() }, cauHinh: anKhoa(),
       kho: { soTep: kho.tep.length, soDoan: kho.doan.length, coThuMuc: Boolean(thuMucCap1()), laMau: cauHinh().boNao.duongDan === path.join(GOC, 'bo-nao-mau') },
       canHoi: lay("SELECT COUNT(*) n FROM canHoi WHERE trang='cho'").n, chuTen: lay('SELECT ten FROM lienHe WHERE id=?', cauHinh().bot.chuId)?.ten || '',
-      chuaDoc: lay("SELECT COALESCE(SUM(chuaDoc),0) n FROM cuoc WHERE id<>'web'").n, duLieu: DU_LIEU,
+      chuaDoc: lay("SELECT COALESCE(SUM(chuaDoc),0) n FROM cuoc WHERE id<>'web'").n, duLieu: DU_LIEU, mau: LA_MAU, canCham: bangSale().viec.length, canDuyet: hangDuyet().length, soKhach: lay('SELECT COUNT(*) n FROM khach').n,
     };
   },
   'GET /api/tong-quan': (q) => {
@@ -62,7 +69,7 @@ const API = {
     return {
       tin: dsach('SELECT * FROM tin WHERE cuoc=? AND so<? ORDER BY so DESC LIMIT 60', id, truoc).reverse(),
       luot: dsach('SELECT * FROM luot WHERE cuoc=? ORDER BY so DESC LIMIT 5', id),
-      lienHe: lay('SELECT * FROM lienHe WHERE id=?', id) || null,
+      lienHe: lay('SELECT * FROM lienHe WHERE id=?', id) || null, khach: khachCuaCuoc(id)?.so || null, doiTac: lay('SELECT so FROM doiTac WHERE cuoc=?', id)?.so || null,
     };
   },
   'GET /api/tim-tin': (q) => dsach(`SELECT t.*, c.ten tenCuoc FROM tin t JOIN cuoc c ON c.id=t.cuoc WHERE t.chu LIKE ? ESCAPE '\\' ORDER BY t.so DESC LIMIT 50`,
@@ -178,6 +185,7 @@ const API = {
     }
     if (b.apiKey) m.apiKey = chuoi(b.apiKey, 500).trim();
     luuCauHinh({ ai: m });
+    if (m.nguon || m.apiKey) chay("UPDATE khach SET loi='' WHERE loi<>''"); // đổi AI thì thử lại ngay những khách vừa đọc lỗi
     phat('cau-hinh');
     return API['GET /api/ai']();
   },
@@ -233,16 +241,20 @@ const API = {
   'GET /api/nhat-ky': () => ({ suKien: dsach('SELECT * FROM suKien ORDER BY so DESC LIMIT 200'), luot: dsach('SELECT l.*, c.ten tenCuoc FROM luot l LEFT JOIN cuoc c ON c.id=l.cuoc ORDER BY l.so DESC LIMIT 100') }),
 };
 
-async function docThan(req) {
+async function docTho(req, max) {
   const phan = [];
   let co = 0;
   for await (const p of req) {
     co += p.length;
-    if (co > 1024 * 1024) throw loi400('Nội dung quá lớn.');
+    if (co > max) throw loi400(`Nội dung quá lớn, tối đa ${max / 1048576} MB.`);
     phan.push(p);
   }
+  return Buffer.concat(phan);
+}
+async function docThan(req) {
+  const tho = await docTho(req, 1048576);
   try {
-    const j = JSON.parse(Buffer.concat(phan).toString('utf8') || '{}');
+    const j = JSON.parse(tho.toString('utf8') || '{}');
     if (j && typeof j === 'object') return j;
   } catch { /* báo lỗi bên dưới */ }
   throw loi400('Dữ liệu gửi lên không đọc được.');
@@ -276,9 +288,29 @@ export function moMayChu(cong) {
         req.on('close', () => { clearInterval(nhip); nguoiXem.delete(res); });
         return undefined;
       }
+      if (req.method === 'POST' && u.pathname === '/api/tep') {
+        let ten = 'tep';
+        try { ten = decodeURIComponent(req.headers['x-ten'] || ''); } catch { /* tên lạ thì báo sai đuôi ở dưới */ }
+        return tra(200, luuTep(ten, await docTho(req, 20 * 1048576)));
+      }
       const viec = API[`${req.method} ${u.pathname}`];
       if (viec) return tra(200, await viec(u.searchParams, req.method === 'GET' ? {} : await docThan(req)));
       if (req.method !== 'GET' || u.pathname.startsWith('/api/')) return tra(404, { loi: 'Không có đường này.' });
+
+      const bg = /^\/(bao-gia|bao-hanh)\/(\d+)(\.pdf)?$/.exec(u.pathname);
+      if (bg) {
+        // Trang in: kiểu dáng nằm ngay trong trang, không có mã chạy.
+        const laBh = bg[1] === 'bao-hanh';
+        if (bg[3]) {
+          const tep = laBh ? await pdfBaoHanh(bg[2]) : await pdfBaoGia(layBaoGia(bg[2]));
+          if (!tep) return tra(400, { loi: 'Máy chưa tạo được PDF. Mở bản in rồi bấm Ctrl+P.' });
+          res.writeHead(200, { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${path.basename(tep)}"`, 'cache-control': 'no-store' });
+          return res.end(fs.readFileSync(tep));
+        }
+        const html = laBh ? htmlBaoHanh(bg[2]) : htmlBaoGia(layBaoGia(bg[2]));
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+        return res.end(html);
+      }
 
       const ten = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
       if (!/^[\w-]+\.(html|css|js|svg|png)$/.test(ten)) return tra(404, { loi: 'Không có trang này.' });

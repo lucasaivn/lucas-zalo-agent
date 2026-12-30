@@ -1,4 +1,11 @@
 // Trang quản trị. Mỗi trang là một hàm trong TRANG; dữ liệu lấy từ /api của bot trên máy này.
+import { themBanHang, VE_LAI } from './ban-hang.js';
+import { batMeo } from './do-thi.js';
+import { apGiaoDien, docGiaoDien } from './trang-chu.js';
+
+apGiaoDien();
+batMeo();
+
 const $ = (s, g = document) => g.querySelector(s);
 const $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -58,41 +65,51 @@ const the = (cot, mau, hinh, ten, than, phai = '') => `<section class="the ${cot
 const canh = (mau, hinh, chu) => `<div class="canh ${mau}">${i(hinh)}<div>${chu}</div></div>`;
 
 let chung = null;
-const MUC = [['Làm việc', [['tong-quan', 'nha', 'Tổng quan'], ['hop-thu', 'thu', 'Hộp thư'], ['can-tra-loi', 'hoi', 'Cần bạn trả lời'], ['lien-he', 'nguoi', 'Liên hệ'], ['chat-thu', 'thuNghiem', 'Chat thử']]],
-  ['Bot', [['bot', 'bot', 'Bot'], ['nhom', 'nhom', 'Nhóm Zalo'], ['kien-thuc', 'sach', 'Bộ não Obsidian'], ['tu-dong', 'gio', 'Tự động']]],
-  ['Hệ thống', [['zalo', 'noi', 'Kết nối Zalo'], ['ai', 'ai', 'AI'], ['nhat-ky', 'so', 'Nhật ký']]]];
+// Mỗi biểu tượng bên trái là một nhóm; các trang trong nhóm là thẻ ở đầu trang.
+const NHOM = [
+  ['Trang chủ', 'bang', [['bang', 'Tổng quan'], ['duyet', 'Duyệt nhanh'], ['hop', 'Họp sale'], ['bao-cao', 'Báo cáo']]],
+  ['Hộp thư', 'thu', [['hop-thu', 'Hộp thư'], ['can-tra-loi', 'Cần bạn trả lời'], ['chat-thu', 'Chat thử']]],
+  ['Khách', 'nguoi', [['khach', 'Khách hàng'], ['doi-tac', 'Đối tác'], ['lien-he', 'Liên hệ']]],
+  ['Bán hàng', 'phieu', [['bao-gia', 'Báo giá'], ['don-hang', 'Đơn hàng'], ['kho', 'Kho hàng']]],
+  ['Chăm sóc', 'qua', [['gui-tin', 'Gửi tin theo nhóm'], ['ngay-le', 'Tự chúc ngày lễ'], ['tu-dong', 'Hẹn giờ']]],
+  ['Bot', 'bot', [['bot', 'Tính cách bot'], ['kien-thuc', 'Bộ não Obsidian'], ['nhom', 'Nhóm Zalo'], ['tong-quan', 'Hoạt động']]],
+  ['Cấu hình', 'chinh', [['giao-dien', 'Giao diện'], ['luong', 'Luồng bán hàng'], ['zalo', 'Kết nối Zalo'], ['ai', 'AI'], ['nhat-ky', 'Nhật ký']]],
+];
 const TT_ZALO = { 'chua-noi': ['Zalo chưa nối', 'm-vang'], 'cho-quet': ['Chờ quét QR', 'm-xanh'], 'da-quet': ['Chờ xác nhận', 'm-xanh'], 'dang-noi': ['Đang nối Zalo', 'm-xanh'], 'da-noi': ['Zalo đã nối', 'm-la'], 'mat-noi': ['Mất kết nối', 'm-do'] };
 
-const dangO = () => (location.hash.slice(2).split('/')[0] || 'tong-quan');
+const BI_DANH = { sale: 'bang' };
+const dangO = () => { const t = location.hash.slice(2).split('/')[0]; return BI_DANH[t] || t || (chung?.soKhach ? 'bang' : 'tong-quan'); };
 const MUC_CHA = { 'ho-so': 'nhom' }; // trang con thì sáng mục cha
 const thamSo = () => decodeURIComponent(location.hash.slice(2).split('/')[1] || '');
 
 function veKhung() {
   const t = MUC_CHA[dangO()] || dangO();
-  const dem = { 'hop-thu': chung.chuaDoc, 'can-tra-loi': chung.canHoi };
-  $('#ben').innerHTML = `<div class="hieu"><img src="/logo.svg" alt=""><div>${e(chung.cauHinh.bot.ten)}<small>Bot Zalo trên máy bạn</small></div></div>
-    ${MUC.map(([n, ds]) => `<div class="nhom-muc">${n}</div>${ds.map(([id, h, ten]) => `<a class="muc" href="#/${id}" ${id === t ? 'aria-current="page"' : ''}>${i(h)}${ten}${dem[id] ? `<b>${dem[id] > 99 ? '99+' : dem[id]}</b>` : ''}</a>`).join('')}`).join('')}
-    <div class="chan-ben">Bộ mẫu của <a href="https://lucas.ai.vn" target="_blank" rel="noopener">lucas.ai.vn</a></div>`;
-  const z = TT_ZALO[chung.zalo.trang];
+  const nhom = NHOM.find((n) => n[2].some((x) => x[0] === t)) || NHOM[0];
+  const dem = { 'hop-thu': chung.chuaDoc, 'can-tra-loi': chung.canHoi, duyet: chung.canDuyet };
+  const tongDem = (n) => n[2].reduce((s, x) => s + (dem[x[0]] || 0), 0);
+  const nut = (n) => { const d = tongDem(n); return `<a class="muc" href="#/${n[2][0][0]}" ${n === nhom ? 'aria-current="page"' : ''}>${i(n[1])}${n[0]}${d ? `<b>${d > 99 ? '99+' : d}</b>` : ''}</a>`; };
+  $('#ben').innerHTML = `<a class="hieu" href="https://lucas.ai.vn" target="_blank" rel="noopener" title="${e(chung.cauHinh.bot.ten)}, bộ mẫu của lucas.ai.vn"><img src="/logo.svg" alt="lucas.ai.vn"></a>${NHOM.slice(0, -1).map(nut).join('')}<div class="day-ben">${nut(NHOM.at(-1))}</div>`;
+  const z = chung.mau ? ['Chế độ mẫu, không gửi Zalo thật', 'm-tim'] : TT_ZALO[chung.zalo.trang];
   if (!$('#dau .day')) {
-    $('#dau').innerHTML = `<button class="nut vuong menu-nut" aria-label="Mở danh mục">${i('menu')}</button>
-      <form class="tim">${i('tim')}<input type="search" placeholder="Tìm trong mọi tin nhắn" aria-label="Tìm trong mọi tin nhắn"></form><div class="day"></div>`;
-    $('.menu-nut').onclick = () => moBen(true);
+    $('#dau').innerHTML = `<h1></h1><nav class="the-trang" aria-label="Trang trong mục"></nav><div class="day"><form class="tim">${i('tim')}<input type="search" placeholder="Tìm tin nhắn" aria-label="Tìm trong mọi tin nhắn"></form><span id="tt-dau" class="hang" style="flex-wrap:nowrap"></span></div>`;
     $('#dau form').onsubmit = (ev) => { ev.preventDefault(); timTin($('#dau input').value.trim()); };
   }
-  $('#dau .day').innerHTML = `<a class="nhan ${z[1]} an-nho" href="#/zalo" style="text-decoration:none">${z[0]}</a>
-    <button class="cong" role="switch" aria-checked="${chung.cauHinh.bot.bat}" id="cong-tong"><i></i>${chung.cauHinh.bot.bat ? 'Bot đang trả lời' : 'Bot chỉ nghe'}</button>
-    <button class="nut vuong" id="doi-mau" aria-label="Đổi nền sáng, tối">${i('trang')}</button>`;
+  $('#dau h1').textContent = nhom[0];
+  $('#dau .the-trang').innerHTML = nhom[2].map(([id, ten]) => `<a href="#/${id}" ${id === t ? 'aria-current="page"' : ''}>${ten}${dem[id] ? `<b>${dem[id]}</b>` : ''}</a>`).join('');
+  $('#tt-dau').innerHTML = `<a class="nhan ${z[1]} an-nho" href="#/zalo" style="text-decoration:none">${z[0]}</a>
+    <button class="cong" role="switch" aria-checked="${chung.cauHinh.bot.bat}" id="cong-tong"><i></i>${chung.cauHinh.bot.bat ? 'Bot trả lời' : 'Bot chỉ nghe'}</button>
+    <button class="nut vuong" id="doi-mau" aria-label="Đổi nền sáng, tối" title="Đổi nền sáng, tối">${i('trang')}</button>`;
   $('#cong-tong').onclick = (ev) => lam(ev.currentTarget, async () => { await goi('bot', { bat: !chung.cauHinh.bot.bat }); await napChung(); if (['tong-quan', 'bot'].includes(dangO())) await ve(); });
-  $('#doi-mau').onclick = () => { const toi = document.documentElement.dataset.toi === '1' ? '0' : '1'; document.documentElement.dataset.toi = toi; localStorage.setItem('toi', toi); };
+  $('#doi-mau').onclick = async () => { const g = docGiaoDien(); apGiaoDien({ bo: g.bo === 'sang' ? 'tim' : 'sang', mau: '' }); if (dangO() === 'giao-dien') await ve(); };
 }
 function moBen(mo) { $('#ben').classList.toggle('mo-ra', mo); $('#phu-ben').hidden = !mo; }
 async function napChung() { chung = await goi('chung'); veKhung(); }
 
 function hop(html, khiMo) {
   const h = $('#hop');
+  h.className = '';
   h.innerHTML = html;
-  h.showModal();
+  if (!h.open) h.showModal();
   $$('[data-dong]', h).forEach((n) => { n.onclick = () => h.close(); });
   khiMo?.(h);
 }
@@ -362,7 +379,7 @@ const TRANG = {
     const z = chung.zalo;
     const cho = ['cho-quet', 'da-quet', 'dang-noi'].includes(z.trang);
     g.innerHTML = `${tieu('Kết nối Zalo', 'Số Zalo bạn quét ở đây chính là con bot. Thêm số đó vào nhóm như thêm một người bình thường.')}
-      ${canh('m-vang', 'canh', '<b>Hãy dùng một số Zalo phụ.</b> Zalo không hỗ trợ chính thức cách nối này và có thể khóa tài khoản. Không dùng bot để nhắn hàng loạt hay kết bạn dồn dập.')}
+      ${canh('m-vang', 'canh', '<b>Hãy dùng một số Zalo phụ.</b> Zalo không hỗ trợ chính thức cách nối này và có thể khóa tài khoản. Gửi tin theo nhóm thì giữ mức chậm, đừng kết bạn dồn dập.')}
       <div class="luoi"><section class="the c5" style="text-align:center">
         ${z.trang === 'da-noi' ? `<div style="display:grid;justify-items:center;gap:8px;padding:20px 0">${anh({ id: z.uid, ten: z.ten || 'Zalo', anh: z.anh })}<h2>${e(z.ten || 'Đã nối')}</h2><span class="nhan m-la">Đang nghe tin</span></div><div class="hang" style="justify-content:center"><button class="nut do" data-viec="dang-xuat">Ngắt và xóa phiên</button></div>`
       : `<div class="qr">${z.trang === 'da-quet' ? `<div><b style="color:#1c2540">${e(z.quet?.ten)}</b><br>Bấm xác nhận trên điện thoại</div>` : z.qr ? `<img src="${e(z.qr)}" alt="Mã QR đăng nhập Zalo">` : cho ? '<div><span class="quay"></span><br>Đang nối Zalo</div>' : 'Bấm nút bên dưới để lấy mã QR'}</div>
@@ -453,11 +470,13 @@ function veTT(c, d) {
   const nghi = c.nghiDen > Date.now();
   $('#tt').innerHTML = `<button class="nut be nut-tt" id="dong-tt">Đóng</button><div style="text-align:center;display:grid;justify-items:center;gap:7px">${anh(c)}<b>${e(tenCuoc(c))}</b><span class="mo nho">${c.loai === 'nhom' ? `Nhóm${c.soNguoi ? `, ${so(c.soNguoi)} người` : ''}` : 'Nhắn riêng'}</span></div>
     <a class="nut" style="width:100%;margin-top:14px" href="#/ho-so/${encodeURIComponent(c.id)}">${i('nhom')}Bot hiểu gì về cuộc này</a>
+    ${d.khach ? `<a class="nut la" style="width:100%;margin-top:8px" href="#/khach/${d.khach}">${i('nguoi')}Hồ sơ khách hàng</a>` : d.doiTac ? `<a class="nut la" style="width:100%;margin-top:8px" href="#/doi-tac/${d.doiTac}">${i('nguoi')}Hồ sơ đối tác</a>` : `<button class="nut" id="vao-so" style="width:100%;margin-top:8px">${i('nguoi')}Đưa vào sổ khách</button>`}
     <h3>Bot trong cuộc này</h3>${chonCheDo(c, 'id="cd"')}
     <button class="nut" id="nghi" style="width:100%;margin-top:9px">${nghi ? 'Cho bot làm việc lại' : 'Cho bot nghỉ 1 giờ'}</button>
     ${d.lienHe ? `<h3>Ghi chú về người này</h3><p class="${d.lienHe.ghiChu ? '' : 'mo'}" style="white-space:pre-wrap">${e(d.lienHe.ghiChu || 'Chưa có.')}</p><button class="nut be" id="sua-lh" style="margin-top:8px">Sửa ghi chú</button>` : ''}
     <h3>Bot vừa soạn</h3>${d.luot.map((l) => `<div class="dong"><div class="giua nho"><div class="hai-dong">${e(l.hoi)}</div><div class="${l.loi ? '' : 'mo'}">${l.loi ? `Lỗi: ${e(l.loi)}` : nguonCua(l)}</div></div></div>`).join('') || '<p class="mo">Chưa có lượt nào.</p>'}`;
   const doi = (n, than, chu) => lam(n, async () => { await goi('cuoc', { id: c.id, ...than }); await capNhatThu(c.id); }, chu);
+  if ($('#vao-so')) $('#vao-so').onclick = (ev) => lam(ev.currentTarget, async () => { const kq = await goi('khach', { ten: tenCuoc(c), cuoc: c.id, nguon: 'Nhắn Zalo' }); location.hash = `#/khach/${kq.so}`; }, 'Đã đưa vào sổ khách.');
   $('#dong-tt').onclick = () => $('.thu').classList.remove('mo-tt');
   $('#cd').onchange = (ev) => doi(ev.target, { cheDo: ev.target.value || null }, 'Đã đổi cách trả lời.');
   $('#nghi').onclick = (ev) => doi(ev.currentTarget, { nghi: nghi ? 0 : 60 });
@@ -491,6 +510,8 @@ function soanGhiChu(d, k) {
   });
 }
 
+themBanHang({ $, $$, e, so, i, goi, bao, lam, hop, nap, ve: () => ve(), napChung, chung: () => chung, TRANG, HINH, tieu, the, canh, trong, anh, luc, ngay, gio, cacBong, phimGui, thamSo });
+
 /* ---- khởi động ---- */
 async function ve() {
   const lan = ++lanVe;
@@ -499,11 +520,14 @@ async function ve() {
   const cuon = g.dataset.trang === ten ? g.scrollTop : 0;
   try {
     g.className = '';
+    g.dataset.co = docGiaoDien().co;
     await TRANG[ten](g);
     if (lan !== lanVe) return;
     g.dataset.trang = ten;
     g.scrollTop = cuon;
-    document.title = `${MUC.flatMap((m) => m[1]).find((m) => m[0] === (MUC_CHA[ten] || ten))[2]} · Bot Zalo`;
+    document.title = `${NHOM.flatMap((m) => m[2]).find((m) => m[0] === (MUC_CHA[ten] || ten))?.[1] || 'Bot Zalo'} · Bot Zalo`;
+    // Tên trang đã có ở thẻ phía trên thì không viết lại; trang chi tiết vẫn giữ tên riêng.
+    if (!thamSo() || /^(loc|gd)-/.test(thamSo())) $('.tieu', g)?.classList.add('trung');
   } catch (l) { if (lan === lanVe) g.innerHTML = trong('canh', e(l.message)); }
 }
 let henVe = null;
@@ -514,10 +538,11 @@ function khiCoTin(m) {
     try {
       await napChung();
       const t = dangO();
-      if ($('#hop').open) return;
+      if ($('#hop').open || $('#fcd')) return;
       // Đang gõ dở thì không vẽ lại, để khỏi mất chữ.
       if ($$('textarea', $('#trang')).some((o) => o.value !== o.defaultValue) || $('#trang :focus')?.matches('textarea,input')) return;
       if ((t === 'can-tra-loi' && m.loai === 'can-hoi') || (t === 'ho-so' && ['ho-so', 'tai-lieu', 'hen'].includes(m.loai)) || (t === 'tu-dong' && m.loai === 'hen')) { await ve(); return; }
+      if (VE_LAI[t]?.includes(m.loai)) { await ve(); return; }
       if (t === 'tong-quan' || t === 'nhat-ky' || (t === 'zalo' && m.loai !== 'tin')) await ve();
     } catch { /* bot vừa dừng: nút bấm sẽ báo */ }
   }, 400);
@@ -526,7 +551,6 @@ function khiCoTin(m) {
 window.addEventListener('hashchange', async () => { moBen(false); dangMo = null; $('#hop').open && $('#hop').close(); veKhung(); await ve(); $('#trang').focus({ preventScroll: true }); });
 $('#phu-ben').onclick = () => moBen(false);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') moBen(false); });
-document.documentElement.dataset.toi = localStorage.getItem('toi') || '0';
 document.addEventListener('error', (ev) => { if (ev.target.classList?.contains('anh')) ev.target.replaceWith(Object.assign(document.createElement('span'), { className: 'anh m-xanh', textContent: '?' })); }, true);
 
 try {
